@@ -2,6 +2,8 @@ import type { Database } from "better-sqlite3-multiple-ciphers";
 
 import type { ChangeState, LocalChange } from "@shared/records";
 
+import { toLocalChange, type DescribeChoice } from "./change-rows";
+
 /** A change waiting to be sent, as the sender needs it. */
 export type QueuedChange = {
   id: string;
@@ -74,22 +76,76 @@ export class ChangeStore {
     this.settle(id, "confirmed", null, at);
   }
 
-  needsAttention(id: string, problem: string, at: string): void {
+  /** Refused. `conflict` is the server's copy when the change was made from an older one. */
+  needsAttention(
+    id: string,
+    problem: string,
+    at: string,
+    conflict: unknown = null,
+  ): void {
     this.settle(id, "needs_attention", problem, at);
+    this.db
+      .prepare("UPDATE changes SET conflict = ? WHERE id = ?")
+      .run(conflict === null ? null : JSON.stringify(conflict), id);
+  }
+
+  /** A change that needs attention, with the server's copy if it conflicted. */
+  refused(
+    id: string,
+  ): { kind: string; payload: unknown; conflict: unknown } | null {
+    const row = this.db
+      .prepare(
+        `SELECT kind, payload, conflict FROM changes
+         WHERE id = ? AND state = 'needs_attention'`,
+      )
+      .get(id) as
+      { kind: string; payload: string; conflict: string | null } | undefined;
+    if (!row) return null;
+    return {
+      kind: row.kind,
+      payload: JSON.parse(row.payload),
+      conflict: row.conflict === null ? null : JSON.parse(row.conflict),
+    };
+  }
+
+  /**
+   * The person keeps their change over the server's: it goes again, made from the new copy,
+   * and so as a new request with a new id.
+   */
+  rebase(id: string, payload: unknown, newId: string): void {
+    this.db
+      .prepare(
+        `UPDATE changes SET id = ?, payload = ?, state = 'saved', problem = NULL,
+           conflict = NULL, settled_at = NULL
+         WHERE id = ? AND state = 'needs_attention'`,
+      )
+      .run(newId, JSON.stringify(payload), id);
+  }
+
+  /** Payloads of one kind the server does not have yet, oldest first. */
+  waiting(kind: string): unknown[] {
+    return this.db
+      .prepare(
+        `SELECT payload FROM changes
+         WHERE kind = ? AND state IN ('saved', 'sending') ORDER BY seq`,
+      )
+      .all(kind)
+      .map((row) => JSON.parse((row as { payload: string }).payload));
   }
 
   /**
    * The person asks for a refused change to go again. It keeps its place, so it still goes
    * in the order it was made; if refused again, it is set aside again and the rest go on.
+   * It takes a new id: the server keeps its answer to the old one, and would only repeat it.
    */
-  tryAgain(id: string): boolean {
+  tryAgain(id: string, newId: string): boolean {
     return (
       this.db
         .prepare(
-          `UPDATE changes SET state = 'saved', problem = NULL, settled_at = NULL
-           WHERE id = ? AND state = 'needs_attention'`,
+          `UPDATE changes SET id = ?, state = 'saved', problem = NULL, settled_at = NULL
+           WHERE id = ? AND state = 'needs_attention' AND conflict IS NULL`,
         )
-        .run(id).changes === 1
+        .run(newId, id).changes === 1
     );
   }
 
@@ -117,14 +173,14 @@ export class ChangeStore {
   }
 
   /** Newest first, for the window. */
-  list(limit = 50): LocalChange[] {
+  list(limit = 50, describe: DescribeChoice = () => null): LocalChange[] {
     return this.db
       .prepare(
-        `SELECT id, summary, state, problem, created_at FROM changes
-         ORDER BY seq DESC LIMIT ?`,
+        `SELECT id, kind, payload, summary, state, problem, conflict, created_at
+         FROM changes ORDER BY seq DESC LIMIT ?`,
       )
       .all(limit)
-      .map(toLocalChange);
+      .map((row) => toLocalChange(row, describe));
   }
 
   /** Changes the server does not have yet: lost if the person signs out now. */
@@ -150,21 +206,4 @@ export class ChangeStore {
       )
       .run(state, problem, at, id);
   }
-}
-
-function toLocalChange(row: unknown): LocalChange {
-  const r = row as {
-    id: string;
-    summary: string;
-    state: ChangeState;
-    problem: string | null;
-    created_at: string;
-  };
-  return {
-    id: r.id,
-    summary: r.summary,
-    state: r.state,
-    problem: r.problem,
-    createdAt: r.created_at,
-  };
 }

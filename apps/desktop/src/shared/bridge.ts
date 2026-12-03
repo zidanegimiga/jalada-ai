@@ -3,7 +3,7 @@
  * The preload script puts an object of this shape on `window.jalada`; the window never
  * reaches Node.js, the file system or the network itself.
  */
-import type { LocalChange, LocalEntry } from "./records";
+import type { Category, LocalChange, LocalEntry } from "./records";
 
 export type Connection = "online" | "offline";
 
@@ -50,6 +50,8 @@ export type JaladaBridge = {
     status: () => Promise<LedgerStatus>;
     /** Asks for a fresh copy from the server now. */
     refresh: () => Promise<void>;
+    /** Categories kept on this computer; empty until it has been online once. */
+    categories: () => Promise<Category[]>;
     onChange: (changed: (status: LedgerStatus) => void) => () => void;
   };
   changes: {
@@ -66,6 +68,12 @@ export type JaladaBridge = {
     tryAgain: (id: string) => Promise<boolean>;
     /** Drops a change not yet sent. False if it is already on its way or sent. */
     discard: (id: string) => Promise<boolean>;
+    /** Gives a confirmed entry another category. False if it does not fit the entry. */
+    editCategory: (entryId: string, category: string) => Promise<boolean>;
+    /** After a change made elsewhere: send this one again over it. */
+    keepMine: (id: string) => Promise<boolean>;
+    /** After a change made elsewhere: drop this one and keep the server's. */
+    keepTheirs: (id: string) => Promise<boolean>;
     onChange: (changed: () => void) => () => void;
   };
 };
@@ -86,10 +94,14 @@ export const CHANNELS = {
   ledgerStatus: "ledger:status",
   ledgerRefresh: "ledger:refresh",
   ledgerChanged: "ledger:changed",
+  ledgerCategories: "ledger:categories",
   changesPaste: "changes:paste-message",
   changesList: "changes:list",
   changesUnsent: "changes:unsent",
   changesTryAgain: "changes:try-again",
   changesDiscard: "changes:discard",
+  changesEditCategory: "changes:edit-category",
+  changesKeepMine: "changes:keep-mine",
+  changesKeepTheirs: "changes:keep-theirs",
   changesChanged: "changes:changed",
 } as const;

@@ -87,6 +87,14 @@ export class EntryStore {
       .map(toLocalEntry);
   }
 
+  /** One entry as the server last sent it, or null. */
+  get(id: string): ServerEntry | null {
+    const row = this.db
+      .prepare(`SELECT ${COLUMNS} FROM entries WHERE id = ?`)
+      .get(id) as ServerEntry | undefined;
+    return row ?? null;
+  }
+
   count(): number {
     return (
       this.db.prepare("SELECT count(*) AS n FROM entries").get() as {
@@ -106,7 +114,9 @@ function toLocalEntry(row: unknown): LocalEntry {
       r.direction === "in" || r.direction === "out" ? r.direction : null,
     amountCents: r.amount_cents,
     counterparty: r.counterparty,
+    category: r.category,
     categoryName: r.category_name,
     purpose: r.purpose,
+    pending: false,
   };
 }

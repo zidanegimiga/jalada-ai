@@ -1,4 +1,5 @@
 import type { QueuedChange } from "../store/changes";
+import type { ServerEntry } from "../store/entries";
 import type { OpenStore } from "../store/local-store";
 import { CHANGE_KINDS } from "./change-kinds";
 
@@ -20,6 +21,18 @@ type Send = {
 
 type Verdict = "confirmed" | "refused" | "later" | "signed-out";
 
+type Outcome = {
+  verdict: Verdict;
+  problem: string;
+  /** What the server answered when it accepted the change. */
+  answer?: unknown;
+  /** The server's copy, when the change was made from an older one. */
+  current?: ServerEntry;
+};
+
+/** The API's answer to an edit made from an older copy than the server's. */
+const CHANGED_ELSEWHERE = "changed_elsewhere";
+
 /** Answers that pass by themselves: the change is sent again later with the same key. */
 const PASSING = new Set(["still_running", "too_many_attempts"]);
 
@@ -38,13 +51,23 @@ export async function sendChanges(send: Send): Promise<SendResult> {
   ) {
     send.store.changes.sending(change.id);
     send.changed();
-    const { verdict, problem } = await sendOne(send, change);
+    const { verdict, problem, answer, current } = await sendOne(send, change);
     const at = send.now().toISOString();
     if (verdict === "confirmed") {
+      CHANGE_KINDS[change.kind]?.accepted?.(answer, send.store, at);
       send.store.changes.confirmed(change.id, at);
       confirmed += 1;
     } else if (verdict === "refused") {
-      send.store.changes.needsAttention(change.id, problem, at);
+      // Changed elsewhere: the server's copy is the truth until the person picks.
+      if (current?.status === "confirmed") {
+        send.store.entries.saveFromServer([current], at);
+      }
+      send.store.changes.needsAttention(
+        change.id,
+        problem,
+        at,
+        current ?? null,
+      );
     } else {
       send.store.changes.later(change.id);
     }
@@ -59,7 +82,7 @@ export async function sendChanges(send: Send): Promise<SendResult> {
 async function sendOne(
   { apiOrigin, token, fetch }: Send,
   change: QueuedChange,
-): Promise<{ verdict: Verdict; problem: string }> {
+): Promise<Outcome> {
   const kind = CHANGE_KINDS[change.kind];
   if (!kind) {
     return {
@@ -82,17 +105,20 @@ async function sendOne(
   } catch {
     return { verdict: "later", problem: "" };
   }
-  if (response.ok) return { verdict: "confirmed", problem: "" };
+  if (response.ok) {
+    const answer: unknown = await response.json().catch(() => null);
+    return { verdict: "confirmed", problem: "", answer };
+  }
   if (response.status === 401) return { verdict: "signed-out", problem: "" };
   if (response.status >= 500) return { verdict: "later", problem: "" };
   const error = await errorOf(response);
   if (PASSING.has(error.code)) return { verdict: "later", problem: "" };
-  return { verdict: "refused", problem: error.message };
+  return { verdict: "refused", problem: error.message, current: error.current };
 }
 
 async function errorOf(
   response: Response,
-): Promise<{ code: string; message: string }> {
+): Promise<{ code: string; message: string; current?: ServerEntry }> {
   const fallback = {
     code: "",
     message: "The server did not accept this change.",
@@ -100,10 +126,13 @@ async function errorOf(
   try {
     const body = (await response.json()) as {
       error?: { code?: string; message?: string };
+      current?: ServerEntry;
     };
     return {
       code: body.error?.code ?? "",
       message: body.error?.message ?? fallback.message,
+      current:
+        body.error?.code === CHANGED_ELSEWHERE ? body.current : undefined,
     };
   } catch {
     return fallback;

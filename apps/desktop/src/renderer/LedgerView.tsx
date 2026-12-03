@@ -1,6 +1,7 @@
 import type { Connection } from "@shared/bridge";
 
-import { day, signedAmount, updatedLine } from "./format";
+import { updatedLine } from "./format";
+import { LedgerRow } from "./LedgerRow";
 import { useLedger } from "./useLedger";
 
 /**
@@ -8,7 +9,7 @@ import { useLedger } from "./useLedger";
  * so and keeps showing the last copy; online it can be refreshed.
  */
 export function LedgerView({ connection }: { connection: Connection | null }) {
-  const { entries, status, refresh } = useLedger();
+  const { entries, status, refresh, categories, editCategory } = useLedger();
   if (!status) return null;
   const offline = connection === "offline";
 
@@ -40,21 +41,12 @@ export function LedgerView({ connection }: { connection: Connection | null }) {
       ) : (
         <ol className="ledger-rows">
           {entries.map((entry) => (
-            <li key={entry.id} className="ledger-row">
-              <span className="ledger-who">
-                <strong>{entry.counterparty ?? "Unknown"}</strong>
-                <span className="muted small-text">
-                  {day(entry.occurredOn)} ·{" "}
-                  {entry.categoryName ?? "No category"}
-                </span>
-              </span>
-              <span
-                className="ledger-amount"
-                data-direction={entry.direction ?? "none"}
-              >
-                {signedAmount(entry)}
-              </span>
-            </li>
+            <LedgerRow
+              key={entry.id}
+              entry={entry}
+              categories={categories}
+              editCategory={editCategory}
+            />
           ))}
         </ol>
       )}

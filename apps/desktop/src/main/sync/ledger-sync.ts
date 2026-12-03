@@ -1,8 +1,10 @@
 import type { Account, LedgerStatus } from "@shared/bridge";
-import type { LocalChange, LocalEntry } from "@shared/records";
+import type { Category, LocalChange, LocalEntry } from "@shared/records";
 
 import type { LocalStore, OpenStore } from "../store/local-store";
+import { categoriesHere, refreshCategories } from "./categories";
 import { CHANGE_KINDS } from "./change-kinds";
+import * as edits from "./entry-edits";
 import { LAST_PULLED, pullLedger } from "./pull-ledger";
 import { sendChanges } from "./send-changes";
 
@@ -95,13 +97,15 @@ export class LedgerSync {
 
   private changeMade(): void {
     this.ports.changesChanged();
+    // An edit waiting here already shows in the ledger.
+    this.ports.changed(this.status());
     if (this.pulling) this.again = true;
     else void this.pull();
   }
 
   /** Sends a change that needs attention again, after the person has looked at it. */
   tryAgain(id: string): boolean {
-    const done = this.open?.changes.tryAgain(id) ?? false;
+    const done = this.open?.changes.tryAgain(id, this.ports.newId()) ?? false;
     if (done) this.changeMade();
     return done;
   }
@@ -112,8 +116,31 @@ export class LedgerSync {
     return done;
   }
 
+  /** Gives a confirmed entry another category, here first and on the server when online. */
+  editCategory(entryId: string, category: string): boolean {
+    const edit = this.open && edits.categoryEdit(this.open, entryId, category);
+    return edit ? this.addChange("entry_category", edit) : false;
+  }
+
+  keepMine(id: string): boolean {
+    const done =
+      !!this.open && edits.keepMine(this.open, id, this.ports.newId());
+    if (done) this.changeMade();
+    return done;
+  }
+
+  keepTheirs(id: string): boolean {
+    const done = !!this.open && edits.keepTheirs(this.open, id);
+    if (done) this.changeMade();
+    return done;
+  }
+
+  categories(): Category[] {
+    return this.open ? categoriesHere(this.open) : [];
+  }
+
   changes(): LocalChange[] {
-    return this.open?.changes.list() ?? [];
+    return this.open?.changes.list(50, edits.describeChoice) ?? [];
   }
 
   /** Changes the server does not have yet. */
@@ -122,7 +149,10 @@ export class LedgerSync {
   }
 
   list(limit: number, offset: number): LocalEntry[] {
-    return this.open?.entries.list(limit, offset) ?? [];
+    const open = this.open;
+    return open
+      ? edits.withPendingEdits(open, open.entries.list(limit, offset))
+      : [];
   }
 
   status(): LedgerStatus {
@@ -154,7 +184,8 @@ export class LedgerSync {
         new Date(this.now().getTime() - KEEP_SENT_MS).toISOString(),
       );
       const result = await pullLedger(connection);
-      if (result.outcome === "signed-out") this.ports.sessionEnded();
+      if (result.outcome === "signed-out") return this.ports.sessionEnded();
+      await refreshCategories(connection);
     } catch {
       // Signed out while pulling, so the database closed under it: nothing more to do.
     }

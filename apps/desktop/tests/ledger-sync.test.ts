@@ -200,7 +200,10 @@ describe("keeping the ledger on this computer, from an older server", () => {
     await Promise.all([ledger.pull(), ledger.pull(), ledger.pull()]);
 
     // One for sign-in, joined by the three asked for while it ran.
-    expect(fetch).toHaveBeenCalledTimes(1);
+    const ledgerReads = fetch.mock.calls.filter(
+      ([url]) => new URL(url).pathname === "/v1/entries",
+    );
+    expect(ledgerReads).toHaveLength(1);
     ledger.switchTo(null);
   });
 

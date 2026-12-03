@@ -11,6 +11,7 @@ function change(state: ChangeState): LocalChange {
     summary: `Message ${n}`,
     state,
     problem: state === "needs_attention" ? "Refused." : null,
+    choice: null,
     createdAt: "2026-11-20T09:00:00.000Z",
   };
 }

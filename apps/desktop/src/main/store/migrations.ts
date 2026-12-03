@@ -39,6 +39,8 @@ const STEPS: string[] = [
    CREATE INDEX changes_waiting ON changes (state, seq);`,
   // 3: the server's version of each entry, sent back with edits made here.
   `ALTER TABLE entries ADD COLUMN version INTEGER NOT NULL DEFAULT 0;`,
+  // 4: the server's copy when a change was made from an older one, for the person to compare.
+  `ALTER TABLE changes ADD COLUMN conflict TEXT;`,
 ];
 
 export const LATEST = STEPS.length;
