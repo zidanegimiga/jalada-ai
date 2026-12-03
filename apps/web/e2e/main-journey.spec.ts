@@ -55,7 +55,7 @@ test("sign up, record a payment, confirm it, export the year and delete the acco
     await page.getByRole("button", { name: "Paste M-Pesa message" }).click();
     await page.getByLabel("M-Pesa message").fill(message.text);
     await page.getByRole("button", { name: "Save message" }).click();
-    await expect(page.getByText("Saved.")).toBeVisible();
+    await expect(page.getByText(/^Saved\./)).toBeVisible();
     // Home checks on the worker and refreshes itself once the message has been read.
     await expect(
       page.getByRole("link", { name: /thing needs a look/ }),

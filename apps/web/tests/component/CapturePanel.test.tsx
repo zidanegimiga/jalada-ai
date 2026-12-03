@@ -31,7 +31,7 @@ describe("CapturePanel", () => {
       target: { files: [file] },
     });
 
-    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
     const [path, init] = fetch.mock.calls[0];
     expect(path).toBe("/v1/evidence");
     expect((init.body as FormData).get("file")).toBe(file);
@@ -63,7 +63,7 @@ describe("CapturePanel", () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       text: "UK4AB1CD25 Confirmed.",
     });
-    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument();
     expect(screen.queryByLabelText("M-Pesa message")).not.toBeInTheDocument();
   });
 
