@@ -45,7 +45,7 @@ ERRORS: dict[type[Exception], tuple[int, str, str]] = {
     UnsupportedFile: (415, "unsupported_file", "Send a photo (JPEG, PNG or WebP) or a PDF."),
     FileTooLarge: (413, "too_large", "That is too big. Files can be up to 10 MB."),
     EmptyEvidence: (422, "empty", "There is nothing to save."),
-    EvidenceNotFound: (404, "not_found", "That evidence does not exist."),
+    EvidenceNotFound: (404, "not_found", "That message or receipt does not exist."),
     EntryNotFound: (404, "not_found", "That entry does not exist."),
     SuggestionNotFound: (404, "not_found", "That question has no answer to give any more."),
     ConfirmationMismatch: (

@@ -49,7 +49,7 @@ async function smallTargets(page: Page): Promise<string[]> {
   );
 }
 
-/** An invented M-Pesa message with a code no earlier run used, so To check has a card. */
+/** An invented M-Pesa message with a code no earlier run used, so Needs a look has a card. */
 function inventedMessage(): string {
   const today = new Date();
   const code = `UA${Date.now().toString(36).toUpperCase()}`
@@ -102,7 +102,11 @@ test("every page meets WCAG 2.2 AA, with thumb-sized targets", async ({
   await page.getByRole("button", { name: "Paste M-Pesa message" }).click();
   await page.getByLabel("M-Pesa message").fill(inventedMessage());
   await page.getByRole("button", { name: "Save message" }).click();
-  await expect(page.getByText("Needs a look")).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("link", { name: /thing needs a look/ }),
+  ).toBeVisible({
+    timeout: 60_000,
+  });
 
   await checkPages(page, SIGNED_IN);
 });

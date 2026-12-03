@@ -16,7 +16,7 @@ export function LedgerView({ connection }: { connection: Connection | null }) {
   return (
     <section aria-labelledby="ledger-heading" className="ledger">
       <header className="ledger-header">
-        <h2 id="ledger-heading">Ledger</h2>
+        <h2 id="ledger-heading">Records</h2>
         <p className="muted small-text" role="status">
           {status.updating
             ? "Updating from the server"
@@ -35,8 +35,8 @@ export function LedgerView({ connection }: { connection: Connection | null }) {
       {entries.length === 0 ? (
         <p className="muted">
           {status.updatedAt
-            ? "No confirmed entries yet. Entries you confirm on the web or in Telegram appear here."
-            : "Your ledger appears here once it has been copied from the server."}
+            ? "No records yet. Messages and receipts you add here, on the web or in Telegram, appear once they are confirmed."
+            : "Your records appear here once they have been copied from the server."}
         </p>
       ) : (
         <ol className="ledger-rows">

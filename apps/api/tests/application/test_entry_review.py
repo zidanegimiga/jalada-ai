@@ -143,7 +143,7 @@ def test_unreadable_evidence_waits_for_an_entry_typed_in_by_hand(
     assert entry.run_id is None
     assert entry.purpose == Purpose.BUSINESS
     assert review.queue(USER) == []
-    with pytest.raises(InvalidEntry, match="already has an entry"):
+    with pytest.raises(InvalidEntry, match="already in your records"):
         review.enter_by_hand(USER, evidence.id, Correction(category="business_stock"))
 
 
@@ -184,7 +184,7 @@ def test_a_confirmed_entry_cannot_be_marked_not_a_transaction(
 ) -> None:
     review.confirm(USER, processed.id, Correction(category="personal_food"))
 
-    with pytest.raises(InvalidEntry, match="already in your ledger"):
+    with pytest.raises(InvalidEntry, match="already in your records"):
         review.mark_not_a_transaction(USER, processed.evidence_id)
 
 

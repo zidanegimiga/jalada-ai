@@ -14,8 +14,8 @@ const ASK: Destination = { href: "/ask", label: "Ask", Icon: MessageCircle };
 export function destinations(assistant: string | undefined): Destination[] {
   return [
     { href: "/", label: "Home", Icon: Home },
-    { href: "/review", label: "To check", Icon: ListChecks },
-    { href: "/ledger", label: "Ledger", Icon: BookOpen },
+    { href: "/review", label: "Needs a look", Icon: ListChecks },
+    { href: "/ledger", label: "Records", Icon: BookOpen },
     ...(assistant === "on" ? [ASK] : []),
   ];
 }

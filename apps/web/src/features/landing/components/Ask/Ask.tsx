@@ -108,8 +108,7 @@ export function Ask() {
                 Suggested change
               </p>
               <p className="mt-2 text-body font-medium">
-                3 payments to Little are waiting in To check. Put them under
-                Transport?
+                3 payments to Little need a look. Put them under Transport?
               </p>
               <div className="mt-4 flex gap-2" aria-hidden="true">
                 <span className="rounded-full bg-(--l-ink) px-5 py-2.5 text-small font-medium text-(--l-paper)">

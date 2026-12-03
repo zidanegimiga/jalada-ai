@@ -16,7 +16,7 @@ const CONNECTION_TEXT = {
 
 /**
  * The desktop app's frame: who is signed in, messages added here and where each one is,
- * and their ledger read from this computer (decision 0029).
+ * and their records read from this computer (decision 0029).
  */
 export function App() {
   const connection = useConnection();

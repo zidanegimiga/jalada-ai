@@ -59,7 +59,7 @@ describe("LedgerList with a search", () => {
     render(<LedgerList entries={[]} filtered search="otieno" />);
 
     expect(
-      screen.getByText("No confirmed entries with “otieno” fit these filters."),
+      screen.getByText("No records with “otieno” fit these filters."),
     ).toBeInTheDocument();
   });
 });
@@ -193,13 +193,13 @@ describe("LedgerFilters", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("points a new user to To check when the ledger is empty", () => {
+  it("points a new user to adding their first message", () => {
     render(<LedgerList entries={[]} />);
 
-    expect(screen.getByText("Your ledger is empty")).toBeInTheDocument();
+    expect(screen.getByText("No records yet")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Go to To check" }),
-    ).toHaveAttribute("href", "/review");
+      screen.getByRole("link", { name: "Add a message or receipt" }),
+    ).toHaveAttribute("href", "/");
   });
 
   it("offers to clear the filters when nothing matches them", () => {

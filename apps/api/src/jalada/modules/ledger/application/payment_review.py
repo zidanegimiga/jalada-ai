@@ -70,7 +70,7 @@ def enter(work: UnitOfWork, evidence: Evidence, values: Correction, now: datetim
 
 def reject(work: UnitOfWork, payment: Transaction, now: datetime) -> None:
     if payment.status == TransactionStatus.CONFIRMED:
-        raise InvalidEntry("This is already in your ledger.")
+        raise InvalidEntry("This is already in your records.")
     if payment.status == TransactionStatus.REJECTED:
         return
     rejected = replace(payment, status=TransactionStatus.REJECTED)

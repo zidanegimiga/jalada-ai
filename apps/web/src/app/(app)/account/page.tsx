@@ -117,7 +117,7 @@ export default function AccountPage() {
           Delete my account
         </h2>
         <p className="text-muted-foreground">
-          This deletes your account, your ledger and every receipt and message
+          This deletes your account, your records and every receipt and message
           you sent. It cannot be undone. Download your data first if you want a
           copy.
         </p>

@@ -32,7 +32,7 @@ function Waiting({ count }: { count: number }) {
     return (
       <p className={`${ROW} bg-muted text-muted-foreground`}>
         <CheckCheck aria-hidden="true" className="size-icon" />
-        Nothing waiting to check
+        Nothing needs a look
       </p>
     );
   }
@@ -41,7 +41,7 @@ function Waiting({ count }: { count: number }) {
       href="/review"
       className={`${ROW} group bg-secondary text-secondary-foreground`}
     >
-      {count === 1 ? "1 item to check" : `${count} items to check`}
+      {count === 1 ? "1 thing needs a look" : `${count} things need a look`}
       <ArrowRight
         aria-hidden="true"
         className="ml-auto size-icon transition-transform group-hover:translate-x-1"
@@ -62,7 +62,7 @@ export function HomeGreetingSkeleton() {
   return <PageHeader title={<SkeletonText className="w-56" />} />;
 }
 
-/** This month's totals and what waits on To check. */
+/** This month's totals and what needs a look. */
 export async function HomeOverview() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");

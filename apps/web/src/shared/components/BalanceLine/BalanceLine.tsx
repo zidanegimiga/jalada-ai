@@ -43,13 +43,13 @@ export function BalanceLine({
   return (
     <div className="flex flex-col gap-4">
       <p className="flex flex-wrap items-baseline gap-x-3">
-        <span className="text-small opacity-70">Kept so far</span>
+        <span className="text-small opacity-70">Left over so far</span>
         <Amount cents={last} fadeCents className="text-amount" />
       </p>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT + 22}`}
         role="img"
-        aria-label={`Money kept, month by month: ${totals
+        aria-label={`Money left over, month by month: ${totals
           .map((cents, index) => `${points[index].short} ${formatKsh(cents)}`)
           .join(", ")}`}
         className="w-full overflow-visible"

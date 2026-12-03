@@ -57,13 +57,13 @@ test("sign up, record a payment, confirm it, export the year and delete the acco
     await page.getByRole("button", { name: "Save message" }).click();
     await expect(page.getByText("Saved.")).toBeVisible();
     // Home checks on the worker and refreshes itself once the message has been read.
-    await expect(page.getByText("Needs a look")).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(
+      page.getByRole("link", { name: /thing needs a look/ }),
+    ).toBeVisible({ timeout: 60_000 });
   });
 
   await test.step("confirm it with a category", async () => {
-    await nav(page, "To check").click();
+    await nav(page, "Needs a look").click();
     await expect(page.getByText("KSh 150.00")).toBeVisible();
     await expect(page.getByText("JANE WANJIKU")).toBeVisible();
     await page.getByRole("button", { name: "Change" }).click();
@@ -73,14 +73,14 @@ test("sign up, record a payment, confirm it, export the year and delete the acco
     await expect(page.getByText("KSh 150.00")).toBeHidden();
   });
 
-  await test.step("see it in the ledger", async () => {
-    await nav(page, "Ledger").click();
+  await test.step("see it in the records", async () => {
+    await nav(page, "Records").click();
     const row = page.getByRole("listitem").filter({ hasText: "JANE WANJIKU" });
     await expect(row).toContainText("Family support given");
     await expect(row).toContainText("−KSh 150.00");
   });
 
-  await test.step("download the year's workbook", async () => {
+  await test.step("download the year's KRA summary", async () => {
     await page.getByRole("combobox", { name: "Year" }).click();
     await page.getByRole("option", { name: String(message.year) }).click();
     const downloading = page.waitForEvent("download");

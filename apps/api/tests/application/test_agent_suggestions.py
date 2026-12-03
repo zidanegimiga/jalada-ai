@@ -109,7 +109,7 @@ def test_another_persons_payment_cannot_be_suggested(
 
     result = call(SuggestConfirm(review, proposals), uuid.uuid4(), id=str(payment))
 
-    assert result == {"error": "That payment is not waiting on To check."}
+    assert result == {"error": "That payment is not waiting on Needs a look."}
     assert store.agent_actions == {}
 
 

@@ -7,7 +7,7 @@ export default function SignUpPage() {
       mode="signup"
       title="Start your"
       emphasis="records."
-      intro="Keep every M-Pesa message and receipt in one ledger, ready for your tax return."
+      intro="Forward your M-Pesa messages and receipts. Jalada AI keeps track of where your money went, and has your numbers ready when you file with KRA."
       footer={{
         text: "Already have an account?",
         linkLabel: "Sign in",

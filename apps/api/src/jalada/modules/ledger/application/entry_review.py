@@ -74,7 +74,7 @@ class EntryReview:
             if work.transactions_for(user_id).for_evidence(evidence_id) or work.entries_for(
                 user_id
             ).for_evidence(evidence_id):
-                raise InvalidEntry("This evidence already has an entry.")
+                raise InvalidEntry("This message or receipt is already in your records.")
             payment = payment_review.enter(work, evidence, values, self._clock.now())
             work.commit()
         return as_entry(payment)
@@ -127,7 +127,7 @@ class EntryReview:
     def _reject_certificate(self, work: UnitOfWork, user_id: UUID, evidence_id: UUID) -> None:
         entry = work.entries_for(user_id).for_evidence(evidence_id)
         if entry and entry.status == EntryStatus.CONFIRMED:
-            raise InvalidEntry("This is already in your ledger.")
+            raise InvalidEntry("This is already in your records.")
         if entry and entry.status != EntryStatus.REJECTED:
             rejected = replace(entry, status=EntryStatus.REJECTED)
             now = self._clock.now()

@@ -18,7 +18,7 @@ describe("landing sections", () => {
     render(<Hero />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /Every shilling/ }),
+      screen.getByRole("heading", { level: 1, name: /Your money/ }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Start your records" }),

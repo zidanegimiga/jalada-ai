@@ -38,7 +38,7 @@ export function CapturePanel() {
       className="flex flex-col gap-3 rounded-card border border-border bg-card p-card"
     >
       <h2 id="capture-heading" className="text-title">
-        Add evidence
+        Add a message or receipt
       </h2>
       <label className={buttonVariants({ size: "lg" })}>
         <Camera aria-hidden="true" />

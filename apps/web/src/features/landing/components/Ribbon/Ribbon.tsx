@@ -1,6 +1,6 @@
 import { RIBBON } from "../../content";
 
-/** The kinds of evidence, running past. Written twice so the loop has no seam. */
+/** The kinds of message and receipt, running past. Written twice so the loop has no seam. */
 export function Ribbon() {
   const run = [...RIBBON, ...RIBBON];
   return (

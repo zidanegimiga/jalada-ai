@@ -15,11 +15,11 @@ describe("AppNav", () => {
       "href",
       "/",
     );
-    expect(screen.getByRole("link", { name: "Ledger" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Records" })).toHaveAttribute(
       "href",
       "/ledger",
     );
-    expect(screen.getByRole("link", { name: "To check" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Needs a look" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -28,11 +28,11 @@ describe("AppNav", () => {
     );
   });
 
-  it("keeps the ledger marked on a page inside it", () => {
+  it("keeps Records marked on a page inside it", () => {
     path.current = "/ledger/certificates/1";
     render(<AppNav />);
 
-    expect(screen.getByRole("link", { name: "Ledger" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Records" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -42,8 +42,8 @@ describe("AppNav", () => {
   it("adds Ask only where the assistant is switched on", () => {
     expect(destinations("off").map((d) => d.label)).toEqual([
       "Home",
-      "To check",
-      "Ledger",
+      "Needs a look",
+      "Records",
     ]);
     path.current = "/ask";
     render(<AppNav places={destinations("on")} />);
@@ -55,11 +55,11 @@ describe("AppNav", () => {
     path.current = "/review";
   });
 
-  it("puts the badge on To check", () => {
+  it("puts the badge on Needs a look", () => {
     render(<AppNav toCheck={<span>, 3 waiting</span>} />);
 
     expect(
-      screen.getByRole("link", { name: /^To check.*3 waiting$/ }),
+      screen.getByRole("link", { name: /^Needs a look.*3 waiting$/ }),
     ).toBeInTheDocument();
   });
 });
