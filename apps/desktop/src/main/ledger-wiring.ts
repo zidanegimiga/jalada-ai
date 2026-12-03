@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { LedgerSync } from "@jalada/sync";
 import { ipcMain } from "electron";
 
 import { CHANNELS, type Connection } from "@shared/bridge";
@@ -9,7 +10,6 @@ import type { DeviceAuth } from "./auth/device-auth";
 import type { DesktopConfig } from "./config";
 import { current } from "./connection";
 import type { LocalStore } from "./store/local-store";
-import { LedgerSync } from "./sync/ledger-sync";
 import { sendToWindows } from "./windows";
 
 /** How often the ledger is refreshed while the app is open and online. */

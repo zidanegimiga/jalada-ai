@@ -1,7 +1,7 @@
-import type { LocalEntry } from "@shared/records";
+import type { LocalEntry } from "../records";
 
 import type { ServerEntry } from "../store/entries";
-import type { OpenStore } from "../store/local-store";
+import type { OpenStore } from "../store/open-store";
 
 /** The request that carries one kind of change to the server. */
 export type ChangeRequest = {
@@ -11,7 +11,7 @@ export type ChangeRequest = {
 };
 
 /**
- * One kind of change people can make on this computer: how it is checked when made, shown
+ * One kind of change people can make on this device: how it is checked when made, shown
  * while it waits, and sent. A new kind is one more entry in CHANGE_KINDS; the optional parts
  * are for changes to something already on the server.
  */

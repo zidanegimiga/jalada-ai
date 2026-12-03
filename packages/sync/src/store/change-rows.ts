@@ -1,4 +1,4 @@
-import type { ChangeState, LocalChange } from "@shared/records";
+import type { ChangeState, LocalChange } from "../records";
 
 /** Both sides of a conflict in words, from the kind of change; null when there is none. */
 export type DescribeChoice = (
@@ -7,7 +7,7 @@ export type DescribeChoice = (
   conflict: unknown,
 ) => LocalChange["choice"];
 
-/** A row of the changes table as the window shows it. */
+/** A row of the changes table as the screen shows it. */
 export function toLocalChange(
   row: unknown,
   describe: DescribeChoice,

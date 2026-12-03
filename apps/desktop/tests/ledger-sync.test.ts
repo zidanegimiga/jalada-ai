@@ -5,12 +5,15 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 
-import type { ServerEntry } from "../src/main/store/entries";
+import {
+  LAST_PULLED,
+  LedgerSync,
+  copyWholeLedger,
+  type ServerEntry,
+} from "@jalada/sync";
+
 import type { KeyProtector } from "../src/main/store/key";
 import { LocalStore, type OpenStore } from "../src/main/store/local-store";
-import { LedgerSync } from "../src/main/sync/ledger-sync";
-import { copyWholeLedger } from "../src/main/sync/copy-ledger";
-import { LAST_PULLED } from "../src/main/sync/pull-ledger";
 
 const keychain: KeyProtector = {
   isSecure: () => true,

@@ -6,7 +6,7 @@ import { LAST_PULLED, type Pull, type PullResult } from "./pull-types";
 const MAX_PAGES = 200;
 
 /**
- * Copies the person's confirmed entries from the server to this computer, page by page,
+ * Copies the person's confirmed entries from the server to this device, page by page,
  * newest first. Each page is saved as it arrives, so a dropped connection keeps what came
  * before. For a server without the change feed: entries that leave the ledger there stay
  * here.

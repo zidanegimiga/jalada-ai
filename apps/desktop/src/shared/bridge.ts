@@ -3,7 +3,14 @@
  * The preload script puts an object of this shape on `window.jalada`; the window never
  * reaches Node.js, the file system or the network itself.
  */
-import type { Category, LocalChange, LocalEntry } from "./records";
+import type {
+  Category,
+  LedgerStatus,
+  LocalChange,
+  LocalEntry,
+} from "./records";
+
+export type { LedgerStatus } from "./records";
 
 export type Connection = "online" | "offline";
 
@@ -11,14 +18,6 @@ export type AppInfo = {
   version: string;
   /** The server the app syncs with, shown so people know where their records go. */
   apiOrigin: string;
-};
-
-/** The ledger on this computer: how much is here, and how fresh it is. */
-export type LedgerStatus = {
-  entries: number;
-  /** When it was last copied from the server, or null if never. */
-  updatedAt: string | null;
-  updating: boolean;
 };
 
 /** Who is signed in on this computer. */

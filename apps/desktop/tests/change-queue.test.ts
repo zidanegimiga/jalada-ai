@@ -5,11 +5,10 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 
+import { CHANGE_KINDS, LedgerSync, sendChanges } from "@jalada/sync";
+
 import type { KeyProtector } from "../src/main/store/key";
 import { LocalStore, type OpenStore } from "../src/main/store/local-store";
-import { CHANGE_KINDS } from "../src/main/sync/change-kinds";
-import { LedgerSync } from "../src/main/sync/ledger-sync";
-import { sendChanges } from "../src/main/sync/send-changes";
 
 const keychain: KeyProtector = {
   isSecure: () => true,

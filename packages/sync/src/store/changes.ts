@@ -1,8 +1,6 @@
-import type { Database } from "better-sqlite3-multiple-ciphers";
-
-import type { ChangeState, LocalChange } from "@shared/records";
-
+import type { ChangeState, LocalChange } from "../records";
 import { toLocalChange, type DescribeChoice } from "./change-rows";
+import type { SqlDatabase } from "./sql";
 
 /** A change waiting to be sent, as the sender needs it. */
 export type QueuedChange = {
@@ -21,26 +19,23 @@ type NewChange = {
 };
 
 /**
- * Changes made on this computer, kept in its database until the server has them (decision
+ * Changes made on this device, kept in its database until the server has them (decision
  * 0029). Each keeps its id from start to end: it is the Idempotency-Key, so a change sent
  * twice after a dropped reply is applied once.
  */
 export class ChangeStore {
-  constructor(private readonly db: Database) {}
+  constructor(private readonly db: SqlDatabase) {}
 
   add(change: NewChange): void {
-    this.db
-      .prepare(
-        `INSERT INTO changes (id, kind, payload, summary, state, created_at)
+    this.db.run(
+      `INSERT INTO changes (id, kind, payload, summary, state, created_at)
          VALUES (?, ?, ?, ?, 'saved', ?)`,
-      )
-      .run(
-        change.id,
-        change.kind,
-        JSON.stringify(change.payload),
-        change.summary,
-        change.createdAt,
-      );
+      change.id,
+      change.kind,
+      JSON.stringify(change.payload),
+      change.summary,
+      change.createdAt,
+    );
   }
 
   /**
@@ -48,23 +43,21 @@ export class ChangeStore {
    * dropped connection; it goes again with the same key.
    */
   next(): QueuedChange | null {
-    const row = this.db
-      .prepare(
-        `SELECT id, kind, payload, attempts FROM changes
-         WHERE state IN ('saved', 'sending') ORDER BY seq LIMIT 1`,
-      )
-      .get() as
-      | { id: string; kind: string; payload: string; attempts: number }
-      | undefined;
+    const row = this.db.get<{
+      id: string;
+      kind: string;
+      payload: string;
+      attempts: number;
+    }>(`SELECT id, kind, payload, attempts FROM changes
+         WHERE state IN ('saved', 'sending') ORDER BY seq LIMIT 1`);
     return row ? { ...row, payload: JSON.parse(row.payload) } : null;
   }
 
   sending(id: string): void {
-    this.db
-      .prepare(
-        "UPDATE changes SET state = 'sending', attempts = attempts + 1 WHERE id = ?",
-      )
-      .run(id);
+    this.db.run(
+      "UPDATE changes SET state = 'sending', attempts = attempts + 1 WHERE id = ?",
+      id,
+    );
   }
 
   /** Not sent this time, for a reason that passes: it waits for the next try. */
@@ -84,22 +77,26 @@ export class ChangeStore {
     conflict: unknown = null,
   ): void {
     this.settle(id, "needs_attention", problem, at);
-    this.db
-      .prepare("UPDATE changes SET conflict = ? WHERE id = ?")
-      .run(conflict === null ? null : JSON.stringify(conflict), id);
+    this.db.run(
+      "UPDATE changes SET conflict = ? WHERE id = ?",
+      conflict === null ? null : JSON.stringify(conflict),
+      id,
+    );
   }
 
   /** A change that needs attention, with the server's copy if it conflicted. */
   refused(
     id: string,
   ): { kind: string; payload: unknown; conflict: unknown } | null {
-    const row = this.db
-      .prepare(
-        `SELECT kind, payload, conflict FROM changes
+    const row = this.db.get<{
+      kind: string;
+      payload: string;
+      conflict: string | null;
+    }>(
+      `SELECT kind, payload, conflict FROM changes
          WHERE id = ? AND state = 'needs_attention'`,
-      )
-      .get(id) as
-      { kind: string; payload: string; conflict: string | null } | undefined;
+      id,
+    );
     if (!row) return null;
     return {
       kind: row.kind,
@@ -113,24 +110,25 @@ export class ChangeStore {
    * and so as a new request with a new id.
    */
   rebase(id: string, payload: unknown, newId: string): void {
-    this.db
-      .prepare(
-        `UPDATE changes SET id = ?, payload = ?, state = 'saved', problem = NULL,
+    this.db.run(
+      `UPDATE changes SET id = ?, payload = ?, state = 'saved', problem = NULL,
            conflict = NULL, settled_at = NULL
          WHERE id = ? AND state = 'needs_attention'`,
-      )
-      .run(newId, JSON.stringify(payload), id);
+      newId,
+      JSON.stringify(payload),
+      id,
+    );
   }
 
   /** Payloads of one kind the server does not have yet, oldest first. */
   waiting(kind: string): unknown[] {
     return this.db
-      .prepare(
+      .all<{ payload: string }>(
         `SELECT payload FROM changes
          WHERE kind = ? AND state IN ('saved', 'sending') ORDER BY seq`,
+        kind,
       )
-      .all(kind)
-      .map((row) => JSON.parse((row as { payload: string }).payload));
+      .map((row) => JSON.parse(row.payload));
   }
 
   /**
@@ -140,12 +138,12 @@ export class ChangeStore {
    */
   tryAgain(id: string, newId: string): boolean {
     return (
-      this.db
-        .prepare(
-          `UPDATE changes SET id = ?, state = 'saved', problem = NULL, settled_at = NULL
+      this.db.run(
+        `UPDATE changes SET id = ?, state = 'saved', problem = NULL, settled_at = NULL
            WHERE id = ? AND state = 'needs_attention' AND conflict IS NULL`,
-        )
-        .run(newId, id).changes === 1
+        newId,
+        id,
+      ).changes === 1
     );
   }
 
@@ -155,43 +153,39 @@ export class ChangeStore {
    */
   discard(id: string): boolean {
     return (
-      this.db
-        .prepare(
-          "DELETE FROM changes WHERE id = ? AND state IN ('saved', 'needs_attention')",
-        )
-        .run(id).changes === 1
+      this.db.run(
+        "DELETE FROM changes WHERE id = ? AND state IN ('saved', 'needs_attention')",
+        id,
+      ).changes === 1
     );
   }
 
   /** Sent changes are in the ledger now; the list only keeps them for a while. */
   clearSentBefore(at: string): void {
-    this.db
-      .prepare(
-        "DELETE FROM changes WHERE state = 'confirmed' AND settled_at < ?",
-      )
-      .run(at);
+    this.db.run(
+      "DELETE FROM changes WHERE state = 'confirmed' AND settled_at < ?",
+      at,
+    );
   }
 
-  /** Newest first, for the window. */
+  /** Newest first, for the screen. */
   list(limit = 50, describe: DescribeChoice = () => null): LocalChange[] {
     return this.db
-      .prepare(
+      .all(
         `SELECT id, kind, payload, summary, state, problem, conflict, created_at
          FROM changes ORDER BY seq DESC LIMIT ?`,
+        limit,
       )
-      .all(limit)
       .map((row) => toLocalChange(row, describe));
   }
 
   /** Changes the server does not have yet: lost if the person signs out now. */
   unsent(): number {
     return (
-      this.db
-        .prepare(
-          "SELECT count(*) AS n FROM changes WHERE state IN ('saved', 'sending')",
-        )
-        .get() as { n: number }
-    ).n;
+      this.db.get<{ n: number }>(
+        "SELECT count(*) AS n FROM changes WHERE state IN ('saved', 'sending')",
+      )?.n ?? 0
+    );
   }
 
   private settle(
@@ -200,10 +194,12 @@ export class ChangeStore {
     problem: string | null,
     at: string | null,
   ): void {
-    this.db
-      .prepare(
-        "UPDATE changes SET state = ?, problem = ?, settled_at = ? WHERE id = ?",
-      )
-      .run(state, problem, at, id);
+    this.db.run(
+      "UPDATE changes SET state = ?, problem = ?, settled_at = ? WHERE id = ?",
+      state,
+      problem,
+      at,
+      id,
+    );
   }
 }

@@ -1,6 +1,6 @@
-import type { OpenStore } from "../store/local-store";
+import type { OpenStore } from "../store/open-store";
 
-/** How a pull ended. Only "pulled" changes what is on this computer. */
+/** How a pull ended. Only "pulled" changes what is on this device. */
 export type PullResult =
   | { outcome: "pulled"; entries: number; at: string }
   | { outcome: "signed-out" }

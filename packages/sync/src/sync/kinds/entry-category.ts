@@ -1,7 +1,7 @@
 import type { ServerEntry } from "../../store/entries";
 import type { ChangeKind } from "../kind-types";
 
-/** A new category for an entry, made from the copy on this computer at `version`. */
+/** A new category for an entry, made from the copy on this device at `version`. */
 export type EntryCategory = {
   entryId: string;
   category: string;

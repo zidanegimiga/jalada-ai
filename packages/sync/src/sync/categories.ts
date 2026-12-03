@@ -1,12 +1,12 @@
-import type { Category } from "@shared/records";
+import type { Category } from "../records";
 
-import type { OpenStore } from "../store/local-store";
+import type { OpenStore } from "../store/open-store";
 import type { Pull } from "./pull-types";
 
 const KEPT_AS = "categories";
 
 /**
- * Keeps the server's list of categories on this computer, so entries can be given one
+ * Keeps the server's list of categories on this device, so entries can be given one
  * offline. A failure keeps the last list.
  */
 export async function refreshCategories({

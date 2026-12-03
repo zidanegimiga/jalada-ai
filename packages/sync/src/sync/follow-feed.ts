@@ -1,7 +1,7 @@
 import type { ServerEntry } from "../store/entries";
 import { LAST_PULLED, type Pull, type PullResult } from "./pull-types";
 
-/** Where the change feed got to on this computer. */
+/** Where the change feed got to on this device. */
 export const FEED_POSITION = "entries_feed_after";
 
 /** Enough to catch up after a long time away; a runaway answer cannot loop forever. */

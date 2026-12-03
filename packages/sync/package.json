@@ -1,0 +1,11 @@
+{
+  "name": "@jalada/sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeps a person's records on a device and in step with the server, for the desktop and phone apps (decision 0032).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts"
+}

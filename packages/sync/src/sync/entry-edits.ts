@@ -1,7 +1,7 @@
-import type { LocalChange, LocalEntry } from "@shared/records";
+import type { LocalChange, LocalEntry } from "../records";
 
 import type { ServerEntry } from "../store/entries";
-import type { OpenStore } from "../store/local-store";
+import type { OpenStore } from "../store/open-store";
 import { categoriesHere } from "./categories";
 import { CHANGE_KINDS } from "./change-kinds";
 import type { EntryCategory } from "./kinds/entry-category";

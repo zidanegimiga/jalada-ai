@@ -1,6 +1,6 @@
 import type { QueuedChange } from "../store/changes";
 import type { ServerEntry } from "../store/entries";
-import type { OpenStore } from "../store/local-store";
+import type { OpenStore } from "../store/open-store";
 import { CHANGE_KINDS } from "./change-kinds";
 
 /** How sending ended: everything went, or it stopped and the rest waits for the next try. */
@@ -37,7 +37,7 @@ const CHANGED_ELSEWHERE = "changed_elsewhere";
 const PASSING = new Set(["still_running", "too_many_attempts"]);
 
 /**
- * Sends the changes made on this computer, oldest first, one at a time (decision 0029).
+ * Sends the changes made on this device, oldest first, one at a time (decision 0029).
  * Each carries its id as the Idempotency-Key, so one sent again after a lost answer is
  * applied once. A refused change waits for the person and the rest carry on; anything that
  * passes by itself, like no connection, stops here and keeps the order.
