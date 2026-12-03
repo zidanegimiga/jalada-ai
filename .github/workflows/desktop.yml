@@ -35,4 +35,5 @@ jobs:
       - name: Start the app and check the window, the bridge and the start-up budget
         run: xvfb-run --auto-servernum npm run e2e
       # Electron ships inside the app, so every dependency is checked, not only runtime ones.
-      - run: npm audit
+      # Accepted advisories, with reasons and review dates, are in audit-exceptions.json.
+      - run: npm run audit

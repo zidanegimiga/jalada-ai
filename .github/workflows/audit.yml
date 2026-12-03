@@ -1,0 +1,48 @@
+name: Audit
+
+# Vulnerabilities are published after code merges, so every dependency is checked again
+# each week, not only when something changes (decision 0030).
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv export --frozen --no-dev --no-emit-workspace --all-packages --format requirements-txt -o requirements.txt
+      - run: uvx pip-audit --disable-pip --strict -r requirements.txt
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The web app ships only its runtime packages to the browser and server.
+      - run: npm audit --package-lock-only --omit=dev
+
+  desktop:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Installed without building anything: the audit only needs the package tree.
+      - run: npm ci --ignore-scripts
+      # Electron ships inside the desktop app, so every package counts.
+      - run: npm run audit
