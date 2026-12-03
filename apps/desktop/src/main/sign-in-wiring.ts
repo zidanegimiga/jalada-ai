@@ -1,9 +1,10 @@
 import { join, resolve } from "node:path";
 
-import { app, ipcMain, net, shell } from "electron";
+import { app, ipcMain, shell } from "electron";
 
 import { CHANNELS, type Account } from "@shared/bridge";
 
+import { apiClient } from "./api-client";
 import { DeviceAuth, SIGN_IN_WAIT_MS, SignInFailed } from "./auth/device-auth";
 import { SessionVault } from "./auth/session-vault";
 import type { DesktopConfig } from "./config";
@@ -62,7 +63,7 @@ export function wireSignIn(
       if (new URL(url).origin === config.webOrigin)
         await shell.openExternal(url);
     },
-    fetch: (url, init) => net.fetch(url, init),
+    fetch: apiClient(config),
     changed: (account) => {
       sendToWindows(CHANNELS.accountChanged, account);
       accountChanged(account);

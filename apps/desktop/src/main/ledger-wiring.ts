@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 
-import { ipcMain, net } from "electron";
+import { ipcMain } from "electron";
 
 import { CHANNELS, type Connection } from "@shared/bridge";
 
+import { apiClient } from "./api-client";
 import type { DeviceAuth } from "./auth/device-auth";
 import type { DesktopConfig } from "./config";
 import { current } from "./connection";
@@ -32,7 +33,7 @@ export function wireLedger(
   const ledger = new LedgerSync({
     apiOrigin: config.apiOrigin,
     store,
-    fetch: (url, init) => net.fetch(url, init),
+    fetch: apiClient(config),
     token: () => auth().token(),
     sessionEnded: () => {
       sendToWindows(CHANNELS.signInFailed, SESSION_ENDED);

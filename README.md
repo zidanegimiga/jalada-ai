@@ -204,6 +204,8 @@ Choose Sign in, then Allow in the browser. The browser tries to open the app wit
 
 Installing rebuilds the encrypted SQLite driver for Electron. Each person's records are kept in the app's data folder, encrypted with a key held by the system keychain; on Linux this needs a keyring such as GNOME Keyring, and without one nothing is kept. Signing out deletes them.
 
+What leaves the computer: requests to the API, over HTTPS, and nothing else. The window cannot reach the network at all, and the app's own code reaches only the API's exact address; anything else is refused before it is sent and logged by site only (decision 0030). The browser is opened only for pages of the web app, such as sign-in.
+
 ## Checks
 
 ```bash
