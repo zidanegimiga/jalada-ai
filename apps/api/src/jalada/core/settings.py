@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     # Base64 encoded 32-byte keys, comma separated. The first encrypts new evidence.
     # Keep older keys after the first so evidence encrypted with them can still be read.
     evidence_keys: SecretStr
+    # settings: the keys above are the keys themselves. aws-kms: each is wrapped by the KMS
+    # key below and unwrapped once at start-up (decision 0033).
+    evidence_key_source: Literal["settings", "aws-kms"] = "settings"
+    # The ARN of the KMS key that wraps the evidence keys. Only used with aws-kms.
+    evidence_kms_key: str | None = None
     # Language models for evidence the rules and OCR cannot read (decision 0021).
     # Catalogue names, comma separated, in the order to try them. Empty: no model is used.
     model_chain: str = ""
@@ -107,6 +112,12 @@ class Settings(BaseSettings):
                 "Set both JALADA_STORAGE_ACCESS_KEY and JALADA_STORAGE_SECRET_KEY, or neither "
                 "to use the host's AWS credentials."
             )
+        return self
+
+    @model_validator(mode="after")
+    def check_evidence_key_settings(self) -> Self:
+        if self.evidence_key_source == "aws-kms" and not self.evidence_kms_key:
+            raise ValueError("JALADA_EVIDENCE_KEY_SOURCE=aws-kms needs JALADA_EVIDENCE_KMS_KEY.")
         return self
 
     @model_validator(mode="after")
