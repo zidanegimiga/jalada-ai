@@ -1,8 +1,8 @@
 export const SUGGESTIONS = [
   "How much did I spend this month?",
-  "Is anything waiting for me to check?",
+  "Does anything need a look?",
   "Where did my money go this year?",
-  "Can I get last year's workbook?",
+  "Can I get last year's KRA summary?",
 ] as const;
 
 /** Questions to start with, for someone who has not asked anything yet. */

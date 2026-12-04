@@ -28,6 +28,8 @@ export function useChanges() {
     actions: {
       tryAgain: (id: string) => void window.jalada.changes.tryAgain(id),
       discard: (id: string) => void window.jalada.changes.discard(id),
+      keepMine: (id: string) => void window.jalada.changes.keepMine(id),
+      keepTheirs: (id: string) => void window.jalada.changes.keepTheirs(id),
     },
   };
 }

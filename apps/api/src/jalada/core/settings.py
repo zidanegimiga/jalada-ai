@@ -33,11 +33,17 @@ class Settings(BaseSettings):
     storage_endpoint_url: str | None = None
     storage_bucket: str = "jalada-evidence"
     storage_region: str = "us-east-1"
-    storage_access_key: str
-    storage_secret_key: SecretStr
+    # Leave both empty to use the host's own AWS credentials, such as an ECS task role.
+    storage_access_key: str | None = None
+    storage_secret_key: SecretStr | None = None
     # Base64 encoded 32-byte keys, comma separated. The first encrypts new evidence.
     # Keep older keys after the first so evidence encrypted with them can still be read.
     evidence_keys: SecretStr
+    # settings: the keys above are the keys themselves. aws-kms: each is wrapped by the KMS
+    # key below and unwrapped once at start-up (decision 0033).
+    evidence_key_source: Literal["settings", "aws-kms"] = "settings"
+    # The ARN of the KMS key that wraps the evidence keys. Only used with aws-kms.
+    evidence_kms_key: str | None = None
     # Language models for evidence the rules and OCR cannot read (decision 0021).
     # Catalogue names, comma separated, in the order to try them. Empty: no model is used.
     model_chain: str = ""
@@ -89,10 +95,30 @@ class Settings(BaseSettings):
         default="development", validation_alias=AliasChoices("JALADA_VERSION", "RENDER_GIT_COMMIT")
     )
 
+    @field_validator("storage_access_key", "storage_secret_key", mode="before")
+    @classmethod
+    def empty_storage_key_is_none(cls, value: object) -> object:
+        return None if value == "" else value
+
     @field_validator("version")
     @classmethod
     def default_empty_version(cls, value: str) -> str:
         return value.strip() or "development"
+
+    @model_validator(mode="after")
+    def check_storage_settings(self) -> Self:
+        if (self.storage_access_key is None) != (self.storage_secret_key is None):
+            raise ValueError(
+                "Set both JALADA_STORAGE_ACCESS_KEY and JALADA_STORAGE_SECRET_KEY, or neither "
+                "to use the host's AWS credentials."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def check_evidence_key_settings(self) -> Self:
+        if self.evidence_key_source == "aws-kms" and not self.evidence_kms_key:
+            raise ValueError("JALADA_EVIDENCE_KEY_SOURCE=aws-kms needs JALADA_EVIDENCE_KMS_KEY.")
+        return self
 
     @model_validator(mode="after")
     def check_model_settings(self) -> Self:

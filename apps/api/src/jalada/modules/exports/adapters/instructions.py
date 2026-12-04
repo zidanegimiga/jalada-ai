@@ -26,7 +26,7 @@ NOTES = [
     "tax advice, and nothing here has been checked by the Kenya Revenue Authority.",
     "Only entries you confirmed are included. Anything still waiting in Jalada AI is not.",
     "A client who withheld tax usually pays you the rest by M-Pesa or bank. When you link that "
-    "payment to its certificate in Jalada AI (open the certificate in your ledger), it is left "
+    "payment to its certificate in Jalada AI (open the certificate in your records), it is left "
     "out of income here, because the certificate's gross amount already counts it. The "
     "Withholding Tax sheet shows what was linked. A payment you have not linked still appears "
     "twice: as the certificate and as the deposit.",

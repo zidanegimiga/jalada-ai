@@ -61,15 +61,15 @@ describe("chart views", () => {
     expect(screen.queryByText("First view")).not.toBeInTheDocument();
   });
 
-  it("adds up what was kept month by month, up to now", () => {
+  it("adds up what was left over month by month, up to now", () => {
     expect(runningNet(MONTHS, 1)).toEqual([40_000, -30_000]);
   });
 
-  it("reads out what was kept each month", () => {
+  it("reads out what was left over each month", () => {
     render(<BalanceLine points={MONTHS} current={1} />);
 
     expect(screen.getByRole("img")).toHaveAccessibleName(
-      /^Money kept.*Jan.*Feb/,
+      /^Money left over.*Jan.*Feb/,
     );
   });
 

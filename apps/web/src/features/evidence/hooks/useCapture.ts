@@ -20,7 +20,9 @@ export function useCapture() {
       const item = await action();
       setNotice({
         tone: "success",
-        text: item.duplicate ? "You already sent this one." : "Saved.",
+        text: item.duplicate
+          ? "You already sent this one."
+          : "Saved. Jalada AI is reading it; it shows under Recent.",
       });
       router.refresh();
       return true;

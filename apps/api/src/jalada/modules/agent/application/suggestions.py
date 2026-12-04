@@ -28,7 +28,8 @@ class PaymentArguments(BaseModel):
 class SuggestConfirm(Tool[PaymentArguments]):
     name = "suggest_confirm"
     description = (
-        "Suggest confirming a payment waiting on To check that is ready_to_confirm. "
+        "Suggest confirming a payment waiting on the Needs a look page that is "
+        "ready_to_confirm. "
         "The person confirms it with a tap; nothing changes before that."
     )
     arguments = PaymentArguments
@@ -42,11 +43,11 @@ class SuggestConfirm(Tool[PaymentArguments]):
         waiting = self._review.queue(context.user_id)
         item = next((i for i in waiting if i.entry and i.entry.id == arguments.id), None)
         if item is None or item.entry is None:
-            return {"error": "That payment is not waiting on To check."}
+            return {"error": "That payment is not waiting on Needs a look."}
         if not item.ready:
             return {
-                "error": "That payment needs details checked on To check before it can be "
-                "confirmed. Tell the person to open To check."
+                "error": "That payment needs details checked on Needs a look before it can "
+                "be confirmed. Tell the person to open Needs a look."
             }
         summary = f"Confirm {describe(item.entry)}"
         payload = {"entry_id": str(item.entry.id)}

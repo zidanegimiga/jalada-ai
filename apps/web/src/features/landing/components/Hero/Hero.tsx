@@ -49,16 +49,16 @@ export function Hero() {
             data-intro=""
             className="font-mono text-tiny tracking-[0.2em] uppercase"
           >
-            Money records for Kenya
+            For people in Kenya with no accountant
           </p>
           <h1 className="mt-6 text-[clamp(3.25rem,10vw,9.5rem)] leading-[0.92] font-bold tracking-[-0.045em]">
             <Lines
               intro
               lines={[
-                "Every shilling.",
-                <>
-                  On the <span className="text-(--l-rust)">record.</span>
-                </>,
+                "Your money,",
+                <span key="b" className="text-(--l-rust)">
+                  written down.
+                </span>,
               ]}
             />
           </h1>
@@ -66,9 +66,9 @@ export function Hero() {
             data-intro=""
             className="mt-8 max-w-[44ch] text-lead text-(--l-quiet)"
           >
-            For people with no accountant. Send an M-Pesa or bank message, a
-            receipt, a payslip or a tax certificate. It is read, sorted by what
-            it was for and kept with the original.
+            Forward your M-Pesa messages and receipts. Jalada AI keeps a record
+            of where your money went, and has your numbers ready when you file
+            with KRA.
           </p>
           <div
             data-intro=""
@@ -83,7 +83,7 @@ export function Hero() {
           </div>
         </div>
 
-        {/* On wide screens the ledger waits in the middle for the evidence to arrive. */}
+        {/* On wide screens the records wait in the middle for the messages to arrive. */}
         <div className="pointer-events-none mt-14 flex w-full justify-center md:motion-safe:absolute md:motion-safe:inset-0 md:motion-safe:mt-0 md:motion-safe:items-center">
           <div className="pointer-events-auto w-full max-w-[34rem]">
             <HeroLedger />

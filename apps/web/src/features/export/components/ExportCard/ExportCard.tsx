@@ -7,7 +7,7 @@ import { ActionLink } from "@/shared/components/ActionButton";
 import { FolderCard } from "@/shared/components/FolderCard";
 import { Select } from "@/shared/components/Select";
 
-/** Download one tax year (1 January to 31 December) as an Excel workbook for filing. */
+/** Download one tax year (1 January to 31 December) as an Excel file for filing. */
 export function ExportCard({
   currentYear,
   defaultYear,
@@ -26,10 +26,12 @@ export function ExportCard({
       className="gap-3"
     >
       <h2 id="export-heading" className="text-title">
-        For your tax return
+        Your KRA summary
       </h2>
       <p className="opacity-75">
-        Confirmed entries for one year, grouped the way iTax asks for them.
+        A year of your records in one Excel file, grouped the way the KRA iTax
+        return asks for them. Use it to file, or give it to whoever files for
+        you.
       </p>
       <Select
         label="Year"

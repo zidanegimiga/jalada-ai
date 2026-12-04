@@ -5,6 +5,8 @@ import { defineConfig } from "vite";
 // The main process: Node.js, one CommonJS file Electron starts from.
 export default defineConfig({
   resolve: { alias: { "@shared": resolve(__dirname, "src/shared") } },
+  // The sync code shared with the phone app is TypeScript, so it is bundled, not required.
+  ssr: { noExternal: ["@jalada/sync"] },
   build: {
     outDir: "dist/main",
     emptyOutDir: true,

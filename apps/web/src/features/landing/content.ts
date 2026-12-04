@@ -3,7 +3,7 @@
  * is made up.
  */
 
-/** The scattered evidence in the opening, and the ledger rows each one becomes. */
+/** The scattered messages and receipts in the opening, and the records each one becomes. */
 export const EVIDENCE = [
   {
     kind: "M-Pesa message",
@@ -48,7 +48,7 @@ export const LEDGER = [
     name: "Java House",
     category: "Client meeting",
     amount: "-1,180.00",
-    state: "To check",
+    state: "Needs a look",
   },
   {
     name: "Wanjiku Designs",
@@ -90,20 +90,20 @@ export const STEPS = [
   {
     number: "02",
     title: "Read",
-    text: "Fixed formats like M-Pesa messages are read with rules. A language model helps only when rules cannot cope, and only if you agreed to it.",
+    text: "It picks out the amount, the date and who it was with, and sorts the payment by what it was for, using what you chose before.",
     detail: ["Date", "Amount", "Paid to", "Code"],
   },
   {
     number: "03",
     title: "Check",
-    text: "Anything it is unsure of waits in To check. Confirm it or correct it with one tap. It never decides for you what is taxable.",
+    text: "Anything it is not sure of waits under Needs a look. Say it is right, or fix it, with one tap. It never decides for you what is taxable.",
     detail: ["Confirm", "Correct"],
   },
   {
     number: "04",
     title: "Keep",
-    text: "Every entry links back to the original and to how it was sorted. At filing time, the figures come grouped the way iTax asks for them.",
-    detail: ["Ledger", "Evidence", "Workbook"],
+    text: "Every record keeps the message or receipt it came from. At filing time, your numbers come grouped the way the KRA iTax return asks for them.",
+    detail: ["Records", "Originals", "KRA summary"],
   },
 ];
 
@@ -134,17 +134,17 @@ export const FIELDS = [
 export const PROMISES = [
   {
     title: "Yours before anyone else's.",
-    text: "Receipts and messages are encrypted with AES-256-GCM before they are stored. The storage provider only ever holds scrambled bytes; the keys stay with the app.",
+    text: "Receipts and messages are encrypted before they are stored, so the company that stores them only ever holds scrambled bytes. Only you can open them.",
     tone: "ink",
   },
   {
-    title: "Asked before any model reads it.",
-    text: "You choose whether a language model may read your records. The question names the provider and where it is, and you can change your answer on the Account page.",
+    title: "Asked before any AI reads it.",
+    text: "Most messages are read without AI. When AI would help, you are asked first, told which company it is and where, and you can change your mind on the Account page.",
     tone: "pumpkin",
   },
   {
     title: "Nothing changes without your tap.",
-    text: "The assistant can suggest a change, but it waits as a card until you confirm it. Confirming runs the app's own code, with no model involved.",
+    text: "The assistant can suggest a change, but nothing happens until you tap to confirm it.",
     tone: "paper",
   },
   {
@@ -157,7 +157,7 @@ export const PROMISES = [
 export const FIGURES = [
   {
     value: 6,
-    label: "kinds of evidence it reads",
+    label: "kinds of message and receipt it reads",
     note: "M-Pesa, statements, receipts, payslips, certificates and plain notes",
   },
   {
@@ -168,7 +168,7 @@ export const FIGURES = [
   {
     value: 256,
     label: "bit encryption on every file",
-    note: "AES-GCM, before anything is stored",
+    note: "Before anything is stored",
   },
   {
     value: 24,
@@ -179,16 +179,20 @@ export const FIGURES = [
 
 export const QUESTIONS = [
   {
+    q: "What does it do?",
+    a: "You forward your M-Pesa and bank messages, and send photos of receipts. Jalada AI writes each one down as a record: how much, when, who with, and what it was for. You can see where your money went each month, and when it is time to file with KRA, your numbers are ready.",
+  },
+  {
     q: "Who is it for?",
     a: "People in Kenya who keep their own money records: freelancers, salaried people with a side income, small traders, and anyone whose business and household money share one M-Pesa line.",
   },
   {
     q: "Does it file my tax return?",
-    a: "No. It keeps your records and, at filing time, gives you the figures grouped the way the KRA iTax return asks for them. You, or your accountant, file the return.",
+    a: "No. It keeps your records and, at filing time, gives you a KRA summary: your numbers grouped the way the KRA iTax return asks for them. You, or whoever files for you, file the return.",
   },
   {
     q: "What if it reads something wrong?",
-    a: "Anything it is unsure of goes to To check instead of your ledger, and you confirm or correct it. A photo too blurred to read is sent back to you to enter by hand, never guessed.",
+    a: "Anything it is not sure of waits under Needs a look instead of going into your records, and you say it is right or fix it. A photo too blurred to read is sent back to you to type in, never guessed.",
   },
   {
     q: "Can I use it from Telegram?",
@@ -196,6 +200,6 @@ export const QUESTIONS = [
   },
   {
     q: "Can I take my records with me?",
-    a: "Yes. Export everything as a workbook, or delete your account and everything in it.",
+    a: "Yes. Download everything, or delete your account and everything in it.",
   },
 ];

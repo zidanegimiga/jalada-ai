@@ -1,6 +1,7 @@
 import type { Connection } from "@shared/bridge";
 
-import { day, signedAmount, updatedLine } from "./format";
+import { updatedLine } from "./format";
+import { LedgerRow } from "./LedgerRow";
 import { useLedger } from "./useLedger";
 
 /**
@@ -8,14 +9,14 @@ import { useLedger } from "./useLedger";
  * so and keeps showing the last copy; online it can be refreshed.
  */
 export function LedgerView({ connection }: { connection: Connection | null }) {
-  const { entries, status, refresh } = useLedger();
+  const { entries, status, refresh, categories, editCategory } = useLedger();
   if (!status) return null;
   const offline = connection === "offline";
 
   return (
     <section aria-labelledby="ledger-heading" className="ledger">
       <header className="ledger-header">
-        <h2 id="ledger-heading">Ledger</h2>
+        <h2 id="ledger-heading">Records</h2>
         <p className="muted small-text" role="status">
           {status.updating
             ? "Updating from the server"
@@ -34,27 +35,18 @@ export function LedgerView({ connection }: { connection: Connection | null }) {
       {entries.length === 0 ? (
         <p className="muted">
           {status.updatedAt
-            ? "No confirmed entries yet. Entries you confirm on the web or in Telegram appear here."
-            : "Your ledger appears here once it has been copied from the server."}
+            ? "No records yet. Messages and receipts you add here, on the web or in Telegram, appear once they are confirmed."
+            : "Your records appear here once they have been copied from the server."}
         </p>
       ) : (
         <ol className="ledger-rows">
           {entries.map((entry) => (
-            <li key={entry.id} className="ledger-row">
-              <span className="ledger-who">
-                <strong>{entry.counterparty ?? "Unknown"}</strong>
-                <span className="muted small-text">
-                  {day(entry.occurredOn)} ·{" "}
-                  {entry.categoryName ?? "No category"}
-                </span>
-              </span>
-              <span
-                className="ledger-amount"
-                data-direction={entry.direction ?? "none"}
-              >
-                {signedAmount(entry)}
-              </span>
-            </li>
+            <LedgerRow
+              key={entry.id}
+              entry={entry}
+              categories={categories}
+              editCategory={editCategory}
+            />
           ))}
         </ol>
       )}

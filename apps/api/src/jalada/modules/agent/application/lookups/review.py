@@ -21,8 +21,8 @@ class NoArguments(BaseModel):
 
 class WaitingToCheck(Tool[NoArguments]):
     name = "waiting_to_check"
-    label = "Looking at To check"
-    description = "What is waiting on the To check page, oldest first, and why."
+    label = "Looking at what needs a look"
+    description = "What is waiting on the Needs a look page, oldest first, and why."
     arguments = NoArguments
 
     def __init__(self, review: EntryReview) -> None:

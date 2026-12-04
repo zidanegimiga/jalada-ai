@@ -10,7 +10,7 @@ members = [
 
 [manifest.dependency-groups]
 dev = [
-    { name = "boto3-stubs", extras = ["s3"], specifier = ">=1.43.124" },
+    { name = "boto3-stubs", extras = ["bedrock-runtime", "kms", "s3"], specifier = ">=1.43.124" },
     { name = "import-linter", specifier = ">=2.16" },
     { name = "mypy", specifier = ">=2.4" },
     { name = "pytest", specifier = ">=9.2" },
@@ -184,6 +184,12 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+bedrock-runtime = [
+    { name = "mypy-boto3-bedrock-runtime" },
+]
+kms = [
+    { name = "mypy-boto3-kms" },
+]
 s3 = [
     { name = "mypy-boto3-s3" },
 ]
@@ -926,6 +932,24 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b6/b4/874f6fd54b005020ad63e2cf7a59b178d16a771d478849b29b842cb0cf14/mypy-2.4.1-cp312-cp312-win_amd64.whl", hash = "sha256:4c194c5d878130fca1ae662dfb1feb6274afbab0b40032c80147377e0ea803d5", size = 11383067, upload-time = "2026-10-28T19:22:03.516Z" },
     { url = "https://files.pythonhosted.org/packages/b0/41/5ae8e6528c2faa96e4a921a999d2c7ac7c565bee184b4282bf62ffa76b5d/mypy-2.4.1-cp312-cp312-win_arm64.whl", hash = "sha256:71eda06e5bae51976ce869fda429159c9cec678bd02f25bb197f0265c8f991be", size = 10946882, upload-time = "2026-10-28T19:21:39.51Z" },
     { url = "https://files.pythonhosted.org/packages/21/5c/6e8010f8f2c4ad817364592d4b3883633417269b913fc9d5174fdeb7e565/mypy-2.4.1-py3-none-any.whl", hash = "sha256:1784648d6ec8c2b5465e3f26241b845a0b3cb4e56c993c64abe16989e7698999", size = 2801286, upload-time = "2026-10-28T19:21:19.516Z" },
+]
+
+[[package]]
+name = "mypy-boto3-bedrock-runtime"
+version = "1.43.62"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/26/78/542f5804cf0f9e3c1ccbf30917eaa3b4b6002b91965de02d065d7441fc93/mypy_boto3_bedrock_runtime-1.43.62.tar.gz", hash = "sha256:beb70b08ef72cdfd5036bcd3270f2fbac0a2ce5e40f70dfc1d87c4f139d4d7ff", size = 31492, upload-time = "2026-07-31T19:54:15.291Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d9/b2/e3bff20acd290b909f1c28856d6d8d7984f7f7d5bda299d5957f64e97bb3/mypy_boto3_bedrock_runtime-1.43.62-py3-none-any.whl", hash = "sha256:603d9df54da5029fc0d0e3c09b6db33733af53182bee030c0c7af99e88ed3b39", size = 37865, upload-time = "2026-07-31T19:54:13.959Z" },
+]
+
+[[package]]
+name = "mypy-boto3-kms"
+version = "1.43.119"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/ba/cc48df9eede29ed98e3cc1cffefa00cad04be527960d166ee065208ec5cd/mypy_boto3_kms-1.43.119.tar.gz", hash = "sha256:97b5eb15dfb9acba25478aa4545a5ce836ccd1d79b561e27796c5138242acb75", size = 31374, upload-time = "2026-10-26T21:49:59.343Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/af/f9/a9dda5f96744068113c29edee3abb1438f113a87f808cf608f054032a733/mypy_boto3_kms-1.43.119-py3-none-any.whl", hash = "sha256:e37f770110e493097a233ab94c692bbbac26359433939509182b29fb138e59e0", size = 39775, upload-time = "2026-10-26T21:49:57.934Z" },
 ]
 
 [[package]]

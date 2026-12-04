@@ -26,7 +26,9 @@ def ensure_bucket(settings: Settings) -> None:
         endpoint_url=settings.storage_endpoint_url,
         region=settings.storage_region,
         access_key=settings.storage_access_key,
-        secret_key=settings.storage_secret_key.get_secret_value(),
+        secret_key=(
+            settings.storage_secret_key.get_secret_value() if settings.storage_secret_key else None
+        ),
     )
     try:
         client.head_bucket(Bucket=settings.storage_bucket)

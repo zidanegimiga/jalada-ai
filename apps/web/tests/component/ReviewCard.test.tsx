@@ -95,7 +95,7 @@ describe("ReviewCard", () => {
 
     expect(screen.getByText("Amount not read")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Add to ledger" }),
+      screen.getByRole("button", { name: "Add to records" }),
     ).toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe("ReviewCard", () => {
     render(<ReviewCard item={item(null)} categories={CATEGORIES} />);
 
     await chooseOption("What it was for", "Food");
-    fireEvent.submit(screen.getByRole("button", { name: "Add to ledger" }));
+    fireEvent.submit(screen.getByRole("button", { name: "Add to records" }));
 
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(

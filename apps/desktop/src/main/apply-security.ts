@@ -7,15 +7,7 @@ import {
   mayOpenOutside,
 } from "./security";
 import type { DesktopConfig } from "./config";
-
-/** The site a blocked request was for, never its full address, which may carry data. */
-function originOf(address: string): string {
-  try {
-    return new URL(address).origin;
-  } catch {
-    return "an address that could not be read";
-  }
-}
+import { siteOf } from "./outbound";
 
 /**
  * Wires the rules in `security.ts` into Electron: cancels outgoing requests that are not to
@@ -29,7 +21,7 @@ export function applySecurity(
 ) {
   session.webRequest.onBeforeRequest((details, respond) => {
     const allowed = isAllowedRequest(details.url, apiOrigin);
-    if (!allowed) console.warn(`Blocked a request to ${originOf(details.url)}`);
+    if (!allowed) console.warn(`Blocked a request to ${siteOf(details.url)}`);
     respond({ cancel: !allowed });
   });
 

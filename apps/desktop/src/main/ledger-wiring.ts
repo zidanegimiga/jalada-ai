@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
 
-import { ipcMain, net } from "electron";
+import { LedgerSync } from "@jalada/sync";
+import { ipcMain } from "electron";
 
 import { CHANNELS, type Connection } from "@shared/bridge";
 
+import { apiClient } from "./api-client";
 import type { DeviceAuth } from "./auth/device-auth";
 import type { DesktopConfig } from "./config";
 import { current } from "./connection";
 import type { LocalStore } from "./store/local-store";
-import { LedgerSync } from "./sync/ledger-sync";
 import { sendToWindows } from "./windows";
 
 /** How often the ledger is refreshed while the app is open and online. */
@@ -32,7 +33,7 @@ export function wireLedger(
   const ledger = new LedgerSync({
     apiOrigin: config.apiOrigin,
     store,
-    fetch: (url, init) => net.fetch(url, init),
+    fetch: apiClient(config),
     token: () => auth().token(),
     sessionEnded: () => {
       sendToWindows(CHANNELS.signInFailed, SESSION_ENDED);
@@ -59,12 +60,34 @@ export function wireLedger(
   );
   ipcMain.handle(CHANNELS.changesList, () => ledger.changes());
   ipcMain.handle(CHANNELS.changesUnsent, () => ledger.unsent());
-  ipcMain.handle(CHANNELS.changesTryAgain, (_event, id: unknown) =>
-    typeof id === "string" ? ledger.tryAgain(id) : false,
+  // Ids from the window are checked here; the sync checks everything else.
+  const byId =
+    (act: (id: string) => boolean) => (_event: unknown, id: unknown) =>
+      typeof id === "string" ? act(id) : false;
+  ipcMain.handle(
+    CHANNELS.changesTryAgain,
+    byId((id) => ledger.tryAgain(id)),
   );
-  ipcMain.handle(CHANNELS.changesDiscard, (_event, id: unknown) =>
-    typeof id === "string" ? ledger.discard(id) : false,
+  ipcMain.handle(
+    CHANNELS.changesDiscard,
+    byId((id) => ledger.discard(id)),
   );
+  ipcMain.handle(
+    CHANNELS.changesKeepMine,
+    byId((id) => ledger.keepMine(id)),
+  );
+  ipcMain.handle(
+    CHANNELS.changesKeepTheirs,
+    byId((id) => ledger.keepTheirs(id)),
+  );
+  ipcMain.handle(
+    CHANNELS.changesEditCategory,
+    (_event, entryId: unknown, category: unknown) =>
+      typeof entryId === "string" && typeof category === "string"
+        ? ledger.editCategory(entryId, category)
+        : false,
+  );
+  ipcMain.handle(CHANNELS.ledgerCategories, () => ledger.categories());
   return ledger;
 }
 

@@ -86,6 +86,25 @@ test("lets the page reach no server, open no window and send no one elsewhere", 
   expect(handed).toEqual([]);
 });
 
+test("lets the main process reach no server but the API", async () => {
+  // An address that does not exist, so even a mistake here could not reach a real site.
+  const outcome = await app.evaluate(async ({ net }, address) => {
+    const why = (call: () => Promise<unknown>) =>
+      call().then(
+        () => "reached",
+        (error: Error) => error.message,
+      );
+    return {
+      nodeFetch: await why(() => fetch(address)),
+      electronFetch: await why(() => net.fetch(address)),
+    };
+  }, "https://not-jalada.invalid/");
+
+  // Refused by the app itself, not merely unreachable.
+  expect(outcome.nodeFetch).toContain("Use the API client");
+  expect(outcome.electronFetch).toContain("ERR_BLOCKED_BY_CLIENT");
+});
+
 test("says which server it syncs with, and whether it is online", async () => {
   await expect(
     page.getByText("Syncs with http://localhost:8000"),

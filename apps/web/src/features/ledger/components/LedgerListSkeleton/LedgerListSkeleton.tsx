@@ -8,7 +8,7 @@ export function LedgerListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div
       aria-busy="true"
-      aria-label="Loading entries"
+      aria-label="Loading records"
       className="flex flex-col gap-2"
     >
       <p className="px-1 font-mono text-tiny">

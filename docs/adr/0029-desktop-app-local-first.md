@@ -49,7 +49,7 @@ A desktop app should keep working offline: show the ledger, take new evidence an
 1. Sends queued changes in order. Each request carries an `Idempotency-Key`, the change's id, so a change retried after a dropped reply is applied once.
 2. Pulls what changed on the server since its last cursor, from a change feed, and updates the local records.
 
-**Conflicts.** Entries get a version number on the server. An edit is sent with the version it was based on. If the server's copy has moved on, the API answers 409 with its current copy. The change becomes *Needs attention*, and the person sees both and picks one. Nothing is merged silently, since these are financial records.
+**Conflicts.** Entries get a version number on the server. An edit is sent with the version it was based on. If the server's copy has moved on, the API answers 409 with its current copy. The change becomes *Needs attention*, and the person sees both and picks one. Nothing is merged silently, since these are financial records. Keeping theirs drops the change. Keeping mine, or trying a refused change again, sends a new request with a new key: the server keeps its answer to the old key for a day and would only repeat it.
 
 **Server changes this needs**, each its own slice:
 - An `Idempotency-Key` header on the write routes the desktop uses, with results kept for 24 hours.

@@ -128,7 +128,7 @@ export function ReviewCard({
           entry={entry}
           categories={categories}
           onSubmit={save}
-          submitLabel={entry ? "Save and confirm" : "Add to ledger"}
+          submitLabel={entry ? "Save and confirm" : "Add to records"}
         />
       )}
       <FormError message={error} />

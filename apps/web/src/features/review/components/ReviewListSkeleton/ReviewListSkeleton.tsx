@@ -5,7 +5,7 @@ export function ReviewListSkeleton({ cards = 2 }: { cards?: number }) {
   return (
     <div
       aria-busy="true"
-      aria-label="Loading items to check"
+      aria-label="Loading what needs a look"
       className="flex flex-col gap-4"
     >
       {Array.from({ length: cards }, (_, index) => (

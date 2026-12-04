@@ -108,7 +108,7 @@ export function YearWheel({ points }: { points: Point[] }) {
         })}
       </svg>
       <p className="absolute inset-0 m-auto flex size-fit flex-col items-center text-center">
-        <span className="font-mono text-tiny opacity-70">Kept</span>
+        <span className="font-mono text-tiny opacity-70">Left over</span>
         <Amount cents={kept} className="text-small font-bold" />
       </p>
     </div>

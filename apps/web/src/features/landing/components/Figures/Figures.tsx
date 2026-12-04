@@ -29,9 +29,9 @@ export function Figures() {
             </h2>
           </div>
           <p className="max-w-[46ch] text-lead text-(--l-quiet)">
-            At the end of the year your figures come grouped the way the KRA
-            iTax return asks for them, in a workbook you can open anywhere. It
-            never decides on its own that something is taxable or deductible:
+            At the end of the year your numbers come grouped the way the KRA
+            iTax return asks for them, in a KRA summary you can open in Excel.
+            It never decides on its own that something is taxable or deductible:
             that stays with you.
           </p>
         </div>

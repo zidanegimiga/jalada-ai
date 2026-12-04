@@ -5,10 +5,10 @@ export const JOURNEY = [
     name: "Read",
     detail: "Jalada AI reads the amount, the date and who it was with",
   },
-  { name: "Check", detail: "You confirm anything it was unsure of" },
+  { name: "Check", detail: "You fix anything it was not sure of" },
   {
-    name: "Ledger",
-    detail: "Every entry keeps the message or receipt it came from",
+    name: "Keep",
+    detail: "Every record keeps the message or receipt it came from",
   },
-  { name: "File", detail: "A workbook grouped the way iTax asks for it" },
+  { name: "File", detail: "Your KRA summary, grouped the way iTax asks" },
 ] as const;

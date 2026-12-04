@@ -6,6 +6,7 @@ import { app, BrowserWindow, ipcMain, session } from "electron";
 import { CHANNELS } from "@shared/bridge";
 
 import { applySecurity } from "./apply-security";
+import { closeGlobalFetch } from "./outbound";
 import { loadConfig } from "./config";
 import { current, watchConnection } from "./connection";
 import { startLedger, wireLedger } from "./ledger-wiring";
@@ -13,6 +14,9 @@ import { windowPreferences } from "./security";
 import { wireSignIn } from "./sign-in-wiring";
 import { keychain } from "./store/keychain";
 import { LocalStore } from "./store/local-store";
+
+// Before anything else runs: requests go through the API client, never Node's own fetch.
+closeGlobalFetch(globalThis);
 
 const config = loadConfig(process.env);
 const page = join(__dirname, "../renderer/index.html");

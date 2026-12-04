@@ -1,31 +1,23 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Database } from "better-sqlite3-multiple-ciphers";
+import { storesOver, type OpenStore, type RecordsStore } from "@jalada/sync";
 
-import { ChangeStore } from "./changes";
 import { openDatabase } from "./database";
-import { EntryStore } from "./entries";
 import { forgetKey, loadOrCreateKey, type KeyProtector } from "./key";
-import { SyncState } from "./sync-state";
+import { sqlDatabase } from "./sql-adapter";
 
 const ACCOUNT_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** One person's records on this computer, open while they are signed in. */
-export type OpenStore = {
-  entries: EntryStore;
-  changes: ChangeStore;
-  syncState: SyncState;
-  close: () => void;
-};
+export type { OpenStore };
 
 /**
  * Where each person's encrypted database and sealed key live, under the app's own data
  * folder: one database and one key per account, so people sharing a computer never share
  * records (decision 0029).
  */
-export class LocalStore {
+export class LocalStore implements RecordsStore {
   constructor(
     private readonly folder: string,
     private readonly protector: KeyProtector,
@@ -33,16 +25,13 @@ export class LocalStore {
 
   open(accountId: string): OpenStore {
     const { database, key } = this.files(accountId);
-    const db: Database = openDatabase(
-      database,
-      loadOrCreateKey(key, this.protector),
-    );
-    return {
-      entries: new EntryStore(db),
-      changes: new ChangeStore(db),
-      syncState: new SyncState(db),
-      close: () => db.close(),
-    };
+    const db = openDatabase(database, loadOrCreateKey(key, this.protector));
+    try {
+      return storesOver(sqlDatabase(db), () => db.close());
+    } catch (error) {
+      db.close();
+      throw error;
+    }
   }
 
   /** Signing out: the database, its write-ahead log and the key all go. */

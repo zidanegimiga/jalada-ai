@@ -36,8 +36,8 @@ export function LedgerList({
       >
         <p>
           {search
-            ? `No confirmed entries with “${search}” fit these filters.`
-            : "No confirmed entries fit these filters."}
+            ? `No records with “${search}” fit these filters.`
+            : "No records fit these filters."}
         </p>
       </EmptyState>
     );
@@ -46,19 +46,17 @@ export function LedgerList({
     return (
       <EmptyState
         Icon={BookOpen}
-        title="Your ledger is empty"
+        title="No records yet"
         action={
-          <Link
-            href="/review"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Go to To check
+          <Link href="/" className={buttonVariants({ variant: "outline" })}>
+            Add a message or receipt
           </Link>
         }
       >
         <p>
-          Entries appear here once you confirm them on To check. Each one keeps
-          the message or receipt it came from.
+          Every M-Pesa message or receipt you send becomes a record here, kept
+          with the original. Anything Jalada AI is not sure of waits under Needs
+          a look first.
         </p>
       </EmptyState>
     );
@@ -75,8 +73,8 @@ export function LedgerList({
             <h2 id={`month-${group.key}`}>{group.label}</h2>
             <p>
               {group.entries.length === 1
-                ? "1 entry"
-                : `${group.entries.length} entries`}
+                ? "1 record"
+                : `${group.entries.length} records`}
             </p>
           </div>
           <div className="overflow-hidden rounded-card border border-border bg-card">

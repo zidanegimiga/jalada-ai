@@ -36,7 +36,7 @@ export function MoneyChartCard({
           },
           {
             value: "kept",
-            label: "Kept",
+            label: "Left over",
             content: <BalanceLine points={points} current={current} />,
           },
           {

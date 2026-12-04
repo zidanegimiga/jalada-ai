@@ -13,10 +13,12 @@ export function ExportCardSkeleton() {
       className="gap-3"
     >
       <h2 id="export-heading" className="text-title">
-        For your tax return
+        Your KRA summary
       </h2>
       <p className="opacity-75">
-        Confirmed entries for one year, grouped the way iTax asks for them.
+        A year of your records in one Excel file, grouped the way the KRA iTax
+        return asks for them. Use it to file, or give it to whoever files for
+        you.
       </p>
       <Label>Year</Label>
       <Skeleton className="h-12" />

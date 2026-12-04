@@ -11,11 +11,11 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { LATEST, type ServerEntry } from "@jalada/sync";
+
 import { openDatabase, WrongKey } from "../src/main/store/database";
-import type { ServerEntry } from "../src/main/store/entries";
 import { NoSecureStore, type KeyProtector } from "../src/main/store/key";
 import { LocalStore } from "../src/main/store/local-store";
-import { LATEST } from "../src/main/store/migrations";
 
 /** Stands in for the system keychain: seals by reversing, which is enough to tell apart. */
 const keychain: KeyProtector = {

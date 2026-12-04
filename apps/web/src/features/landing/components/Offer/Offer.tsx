@@ -70,8 +70,8 @@ export function Offer() {
           </h2>
           <p className="max-w-[46ch] text-lead">
             Not only M-Pesa. Salaries, client payments and the tax they
-            withheld, bank alerts, receipts and cash. Each is read, sorted by
-            what it was for, and kept next to its original.
+            withheld, bank alerts, receipts and cash. Each one is written down,
+            sorted by what it was for, and kept with its original.
           </p>
         </div>
 

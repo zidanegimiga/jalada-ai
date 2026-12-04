@@ -36,8 +36,8 @@ export const SENDS = [
 export const GETS = [
   {
     glyph: "ledger",
-    title: "One ledger",
-    text: "Every payment in and out, each linked to its original.",
+    title: "All your records",
+    text: "Every payment in and out, in one list, each kept with its original.",
   },
   {
     glyph: "month",
@@ -46,13 +46,13 @@ export const GETS = [
   },
   {
     glyph: "check",
-    title: "To check",
-    text: "Anything unsure waits for one tap from you.",
+    title: "Needs a look",
+    text: "Anything it is not sure of waits for one tap from you.",
   },
   {
     glyph: "workbook",
-    title: "A tax-year workbook",
-    text: "Figures grouped the way the KRA iTax return asks for them.",
+    title: "Your KRA summary",
+    text: "Your year's numbers, grouped the way the KRA iTax return asks for them.",
   },
   {
     glyph: "ask",

@@ -3,8 +3,6 @@ import { dirname } from "node:path";
 
 import Database from "better-sqlite3-multiple-ciphers";
 
-import { migrate } from "./migrations";
-
 export class WrongKey extends Error {
   constructor() {
     super("The local database could not be opened with its key.");
@@ -12,7 +10,8 @@ export class WrongKey extends Error {
 }
 
 /**
- * Opens one person's encrypted database (SQLCipher) and brings its tables up to date.
+ * Opens one person's encrypted database (SQLCipher). The shared stores bring its tables up
+ * to date.
  * `key` is 64 hex characters, used as a raw key so no password stretching is needed.
  */
 export function openDatabase(file: string, key: string): Database.Database {
@@ -32,6 +31,5 @@ export function openDatabase(file: string, key: string): Database.Database {
   db.pragma("foreign_keys = ON");
   // Deleted rows are overwritten, not left readable in free pages.
   db.pragma("secure_delete = ON");
-  migrate(db);
   return db;
 }

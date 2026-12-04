@@ -29,8 +29,8 @@ async function ReviewQueue() {
         }
       >
         <p>
-          When Jalada AI reads something and is not sure of it, it waits here
-          for you to confirm or change.
+          When Jalada AI is not sure what it read, it waits here for you to say
+          it is right or fix it.
         </p>
       </EmptyState>
     );
@@ -41,7 +41,7 @@ async function ReviewQueue() {
 export default function ReviewPage() {
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-section">
-      <PageHeader title="To check" back={{ href: "/", label: "Home" }} />
+      <PageHeader title="Needs a look" back={{ href: "/", label: "Home" }} />
       <Suspense fallback={<ReviewListSkeleton />}>
         <ReviewQueue />
       </Suspense>

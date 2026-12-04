@@ -52,7 +52,7 @@ describe("ChatPanel", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Is anything waiting for me to check?",
+        name: "Does anything need a look?",
       }),
     ).toBeInTheDocument();
   });

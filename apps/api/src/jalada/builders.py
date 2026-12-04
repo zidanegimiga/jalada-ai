@@ -1,12 +1,22 @@
 """Adapters built from settings alone: storage, the language model and error tracking."""
 
+import base64
 from typing import TYPE_CHECKING
+
+import boto3
 
 from jalada.core.error_tracking import start_error_tracking
 from jalada.core.settings import Settings
 from jalada.core.storage.client import create_s3_client
 from jalada.modules.agent.domain.run import Budget as AgentBudget
 from jalada.modules.evidence.adapters.cipher import EvidenceCipher
+from jalada.modules.evidence.adapters.key_sources import (
+    EvidenceKeyError,
+    KeysAsGiven,
+    KeySource,
+    KmsWrappedKeys,
+    kms_region,
+)
 from jalada.modules.evidence.adapters.storage import EncryptedS3EvidenceStore
 from jalada.modules.evidence.application.ports import EvidenceStore
 from jalada.modules.pipeline.adapters.models.chain import ChainLink, ModelChain
@@ -31,15 +41,32 @@ def build_s3_client(settings: Settings, config: "Config | None" = None) -> "S3Cl
         endpoint_url=settings.storage_endpoint_url,
         region=settings.storage_region,
         access_key=settings.storage_access_key,
-        secret_key=settings.storage_secret_key.get_secret_value(),
+        secret_key=(
+            settings.storage_secret_key.get_secret_value() if settings.storage_secret_key else None
+        ),
         config=config,
     )
 
 
 def build_evidence_store(settings: Settings) -> EvidenceStore:
-    keys = settings.evidence_keys.get_secret_value().split(",")
-    ciphers = [EvidenceCipher.from_base64(key.strip()) for key in keys]
+    source = build_key_source(settings)
+    entries = settings.evidence_keys.get_secret_value().split(",")
+    ciphers = [EvidenceCipher(source.unwrap(_base64(entry))) for entry in entries]
     return EncryptedS3EvidenceStore(build_s3_client(settings), settings.storage_bucket, ciphers)
+
+
+def build_key_source(settings: Settings) -> KeySource:
+    if settings.evidence_key_source == "aws-kms" and settings.evidence_kms_key:
+        key_arn = settings.evidence_kms_key
+        return KmsWrappedKeys(boto3.client("kms", region_name=kms_region(key_arn)), key_arn)
+    return KeysAsGiven()
+
+
+def _base64(entry: str) -> bytes:
+    try:
+        return base64.b64decode(entry.strip(), validate=True)
+    except ValueError:
+        raise EvidenceKeyError("JALADA_EVIDENCE_KEYS holds an entry that is not base64") from None
 
 
 def build_language_model(

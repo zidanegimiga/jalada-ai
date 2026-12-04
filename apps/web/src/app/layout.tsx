@@ -25,7 +25,8 @@ const martian = Martian_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: "Jalada AI",
-  description: "Money records for people without an accountant.",
+  description:
+    "Forward your M-Pesa messages and receipts. Jalada AI keeps a record of where your money went, ready for KRA.",
 };
 
 // Colours the phone's browser bar to match the page in both themes.

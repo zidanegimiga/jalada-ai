@@ -5,11 +5,16 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ServerEntry } from "../src/main/store/entries";
+import {
+  FEED_POSITION,
+  LAST_PULLED,
+  followFeed,
+  pullLedger,
+  type ServerEntry,
+} from "@jalada/sync";
+
 import type { KeyProtector } from "../src/main/store/key";
 import { LocalStore, type OpenStore } from "../src/main/store/local-store";
-import { FEED_POSITION, followFeed } from "../src/main/sync/follow-feed";
-import { LAST_PULLED, pullLedger } from "../src/main/sync/pull-ledger";
 
 const keychain: KeyProtector = {
   isSecure: () => true,

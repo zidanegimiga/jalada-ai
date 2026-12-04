@@ -25,7 +25,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Jalada AI",
     short_name: "Jalada",
-    description: "Money records for people without an accountant.",
+    description:
+      "Forward your M-Pesa messages and receipts. Jalada AI keeps a record of where your money went, ready for KRA.",
     lang: "en-KE",
     start_url: "/",
     scope: "/",
@@ -35,8 +36,8 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["finance", "productivity"],
     icons: ICONS,
     shortcuts: [
-      { name: "To check", url: "/review", icons: [ICONS[0]] },
-      { name: "Ledger", url: "/ledger", icons: [ICONS[0]] },
+      { name: "Needs a look", url: "/review", icons: [ICONS[0]] },
+      { name: "Records", url: "/ledger", icons: [ICONS[0]] },
     ],
   };
 }

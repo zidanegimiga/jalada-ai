@@ -54,7 +54,7 @@ export function CertificatePayments({ data }: { data: Certificate }) {
         </h2>
         {payments.length === 0 ? (
           <p className="text-muted-foreground">
-            None linked yet. Until you link the payment, the workbook counts
+            None linked yet. Until you link the payment, your KRA summary counts
             this income twice.
           </p>
         ) : (

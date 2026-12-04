@@ -29,7 +29,7 @@ export const TYPE = [
     name: "display",
     className: "text-display",
     use: "Page titles",
-    sample: "To check",
+    sample: "Needs a look",
   },
   {
     name: "total",

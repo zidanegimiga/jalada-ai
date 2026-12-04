@@ -34,6 +34,7 @@ const bridge: JaladaBridge = {
       ipcRenderer.invoke(CHANNELS.ledgerList, limit, offset),
     status: () => ipcRenderer.invoke(CHANNELS.ledgerStatus),
     refresh: () => ipcRenderer.invoke(CHANNELS.ledgerRefresh),
+    categories: () => ipcRenderer.invoke(CHANNELS.ledgerCategories),
     onChange: (changed) => listen(CHANNELS.ledgerChanged, changed),
   },
   changes: {
@@ -42,6 +43,10 @@ const bridge: JaladaBridge = {
     unsent: () => ipcRenderer.invoke(CHANNELS.changesUnsent),
     tryAgain: (id) => ipcRenderer.invoke(CHANNELS.changesTryAgain, id),
     discard: (id) => ipcRenderer.invoke(CHANNELS.changesDiscard, id),
+    editCategory: (entryId, category) =>
+      ipcRenderer.invoke(CHANNELS.changesEditCategory, entryId, category),
+    keepMine: (id) => ipcRenderer.invoke(CHANNELS.changesKeepMine, id),
+    keepTheirs: (id) => ipcRenderer.invoke(CHANNELS.changesKeepTheirs, id),
     onChange: (changed) => listen(CHANNELS.changesChanged, changed),
   },
 };

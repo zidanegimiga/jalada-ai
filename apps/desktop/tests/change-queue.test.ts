@@ -5,11 +5,10 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 
+import { CHANGE_KINDS, LedgerSync, sendChanges } from "@jalada/sync";
+
 import type { KeyProtector } from "../src/main/store/key";
 import { LocalStore, type OpenStore } from "../src/main/store/local-store";
-import { CHANGE_KINDS } from "../src/main/sync/change-kinds";
-import { LedgerSync } from "../src/main/sync/ledger-sync";
-import { sendChanges } from "../src/main/sync/send-changes";
 
 const keychain: KeyProtector = {
   isSecure: () => true,
@@ -106,18 +105,19 @@ describe("keeping changes on this computer", () => {
 });
 
 describe("changes the person looks at", () => {
-  it("sends a refused one again, in its place, without the old reason", () => {
+  it("sends a refused one again, in its place, as a new request", () => {
     const store = openStore();
     const one = add(store, message(1));
     add(store, message(2));
     store.changes.sending(one);
     store.changes.needsAttention(one, "Refused.", NOW.toISOString());
 
-    expect(store.changes.tryAgain(one)).toBe(true);
+    expect(store.changes.tryAgain(one, "again-1")).toBe(true);
 
-    expect(store.changes.next()?.id).toBe(one);
+    // A new id is a new Idempotency-Key: the server would only repeat its old answer.
+    expect(store.changes.next()?.id).toBe("again-1");
     expect(store.changes.list()[1]).toMatchObject({
-      id: one,
+      id: "again-1",
       state: "saved",
       problem: null,
     });
@@ -127,8 +127,8 @@ describe("changes the person looks at", () => {
     const store = openStore();
     const id = add(store, message(1));
 
-    expect(store.changes.tryAgain(id)).toBe(false);
-    expect(store.changes.tryAgain("no-such-change")).toBe(false);
+    expect(store.changes.tryAgain(id, "again-1")).toBe(false);
+    expect(store.changes.tryAgain("no-such-change", "again-2")).toBe(false);
   });
 
   it("drops one not yet sent, never one on its way or sent", () => {
@@ -311,6 +311,7 @@ describe("changes made in the app", () => {
     expect(fetch.mock.calls.map(([url]) => new URL(url).pathname)).toEqual([
       "/v1/evidence/text",
       "/v1/sync/entries",
+      "/v1/categories",
     ]);
     expect(ledger.changes()).toMatchObject([{ state: "confirmed" }]);
     ledger.switchTo(null);

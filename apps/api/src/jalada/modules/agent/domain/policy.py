@@ -20,10 +20,10 @@ OTHER_PEOPLE = re.compile(
 
 TAX_ADVICE = (
     "I can't work out what tax is owed or give tax advice. I can show what is recorded, such "
-    "as your income and costs, and your tax-year workbook is ready for you or a tax adviser."
+    "as your income and costs, and your KRA summary is ready for you or a tax adviser."
 )
 NO_FILING = (
-    "I can't file returns. You can download your tax-year workbook and file on iTax yourself, "
+    "I can't file returns. You can download your KRA summary and file on iTax yourself, "
     "or give it to a tax adviser."
 )
 ONLY_YOURS = "I can only see your own records, never anyone else's."

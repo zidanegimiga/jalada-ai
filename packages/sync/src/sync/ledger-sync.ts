@@ -1,26 +1,34 @@
-import type { Account, LedgerStatus } from "@shared/bridge";
-import type { LocalChange, LocalEntry } from "@shared/records";
-
-import type { LocalStore, OpenStore } from "../store/local-store";
+import type {
+  Category,
+  LedgerStatus,
+  LocalChange,
+  LocalEntry,
+} from "../records";
+import type { OpenStore, RecordsStore } from "../store/open-store";
+import { categoriesHere, refreshCategories } from "./categories";
 import { CHANGE_KINDS } from "./change-kinds";
+import * as edits from "./entry-edits";
 import { LAST_PULLED, pullLedger } from "./pull-ledger";
 import { sendChanges } from "./send-changes";
 
+/** Who is signed in: only the id matters here, whatever else the app keeps. */
+type SignedIn = { id: string; [detail: string]: unknown };
+
 type LedgerSyncPorts = {
   apiOrigin: string;
-  store: LocalStore;
+  store: RecordsStore;
   fetch: (url: string, init: RequestInit) => Promise<Response>;
   /** The signed-in session's token, or null. */
   token: () => string | null;
-  /** The server no longer accepts the session: sign out on this computer. */
+  /** The server no longer accepts the session: sign out on this device. */
   sessionEnded: () => void;
-  /** The ledger on this computer changed, or a pull started or stopped. */
+  /** The ledger on this device changed, or a pull started or stopped. */
   changed: (status: LedgerStatus) => void;
   /** A change made here was added or moved to another state. */
   changesChanged: () => void;
   /** Ids for new changes, which are also their Idempotency-Keys. */
   newId: () => string;
-  /** Records could not be kept on this computer, with why. */
+  /** Records could not be kept on this device, with why. */
   failed: (message: string) => void;
   now?: () => Date;
 };
@@ -29,8 +37,8 @@ type LedgerSyncPorts = {
 const KEEP_SENT_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * Keeps the signed-in person's ledger on this computer and up to date (decision 0029). The
- * window always reads from here, online or not. Each sync sends the changes made here
+ * Keeps the signed-in person's ledger on this device and up to date (decision 0029). The
+ * screen always reads from here, online or not. Each sync sends the changes made here
  * first, in order, then refreshes the copy, so it includes what was just sent.
  */
 export class LedgerSync {
@@ -42,14 +50,14 @@ export class LedgerSync {
   constructor(private readonly ports: LedgerSyncPorts) {}
 
   /** Opens the person's records after sign-in, or closes them after sign-out. */
-  switchTo(account: Account | null): void {
+  switchTo(account: SignedIn | null): void {
     this.open?.close();
     this.open = null;
     if (account) {
       try {
         this.open = this.ports.store.open(account.id);
       } catch (error) {
-        // No secure keychain, say: signed in, but nothing is kept on this computer.
+        // No secure keychain, say: signed in, but nothing is kept on this device.
         this.ports.failed((error as Error).message);
       }
     }
@@ -74,7 +82,7 @@ export class LedgerSync {
   }
 
   /**
-   * Keeps a change on this computer straight away, then tries to send it. Returns false
+   * Keeps a change on this device straight away, then tries to send it. Returns false
    * when the input is not acceptable or nobody's records are open.
    */
   addChange(kind: string, input: unknown): boolean {
@@ -95,13 +103,15 @@ export class LedgerSync {
 
   private changeMade(): void {
     this.ports.changesChanged();
+    // An edit waiting here already shows in the ledger.
+    this.ports.changed(this.status());
     if (this.pulling) this.again = true;
     else void this.pull();
   }
 
   /** Sends a change that needs attention again, after the person has looked at it. */
   tryAgain(id: string): boolean {
-    const done = this.open?.changes.tryAgain(id) ?? false;
+    const done = this.open?.changes.tryAgain(id, this.ports.newId()) ?? false;
     if (done) this.changeMade();
     return done;
   }
@@ -112,8 +122,31 @@ export class LedgerSync {
     return done;
   }
 
+  /** Gives a confirmed entry another category, here first and on the server when online. */
+  editCategory(entryId: string, category: string): boolean {
+    const edit = this.open && edits.categoryEdit(this.open, entryId, category);
+    return edit ? this.addChange("entry_category", edit) : false;
+  }
+
+  keepMine(id: string): boolean {
+    const done =
+      !!this.open && edits.keepMine(this.open, id, this.ports.newId());
+    if (done) this.changeMade();
+    return done;
+  }
+
+  keepTheirs(id: string): boolean {
+    const done = !!this.open && edits.keepTheirs(this.open, id);
+    if (done) this.changeMade();
+    return done;
+  }
+
+  categories(): Category[] {
+    return this.open ? categoriesHere(this.open) : [];
+  }
+
   changes(): LocalChange[] {
-    return this.open?.changes.list() ?? [];
+    return this.open?.changes.list(50, edits.describeChoice) ?? [];
   }
 
   /** Changes the server does not have yet. */
@@ -122,7 +155,10 @@ export class LedgerSync {
   }
 
   list(limit: number, offset: number): LocalEntry[] {
-    return this.open?.entries.list(limit, offset) ?? [];
+    const open = this.open;
+    return open
+      ? edits.withPendingEdits(open, open.entries.list(limit, offset))
+      : [];
   }
 
   status(): LedgerStatus {
@@ -154,7 +190,8 @@ export class LedgerSync {
         new Date(this.now().getTime() - KEEP_SENT_MS).toISOString(),
       );
       const result = await pullLedger(connection);
-      if (result.outcome === "signed-out") this.ports.sessionEnded();
+      if (result.outcome === "signed-out") return this.ports.sessionEnded();
+      await refreshCategories(connection);
     } catch {
       // Signed out while pulling, so the database closed under it: nothing more to do.
     }

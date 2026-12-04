@@ -1,6 +1,6 @@
 import { LEDGER } from "../../content";
 
-/** The ledger the opening's evidence turns into. */
+/** The records the opening's messages and receipts turn into. */
 export function HeroLedger() {
   return (
     <div
@@ -9,9 +9,9 @@ export function HeroLedger() {
     >
       <div className="flex items-baseline justify-between">
         <p className="font-mono text-tiny tracking-[0.16em] text-(--l-quiet-on-ink) uppercase">
-          Ledger, November
+          Your records, November
         </p>
-        <p className="font-mono text-tiny text-(--l-quiet-on-ink)">5 entries</p>
+        <p className="font-mono text-tiny text-(--l-quiet-on-ink)">5 records</p>
       </div>
       <p className="mt-3 text-[clamp(2rem,4vw,2.75rem)] leading-none font-bold tracking-tight tabular-nums">
         KES 119,300.00

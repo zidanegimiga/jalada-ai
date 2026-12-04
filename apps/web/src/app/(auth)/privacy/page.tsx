@@ -107,8 +107,8 @@ export default async function PrivacyPage() {
 
       <Section title="Why">
         <p>
-          To keep your money records and prepare your tax-year workbook, which
-          is the service you sign up for. Reading your evidence and questions
+          To keep your money records and prepare your KRA summary, which is the
+          service you sign up for. Reading your messages, receipts and questions
           with a language model happens only if you allow it, and you can stop
           it at any time on your Account page.
         </p>

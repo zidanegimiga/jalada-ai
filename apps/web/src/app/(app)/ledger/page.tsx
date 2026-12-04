@@ -32,10 +32,10 @@ import { nairobiMonth } from "@/shared/format/nairobi";
 import { PageHeader } from "../_components/PageHeader";
 
 const JUMPS = [
-  { href: "#entries", label: "Entries" },
+  { href: "#entries", label: "List" },
   { href: "#year", label: "This year" },
   { href: "#categories", label: "By category" },
-  { href: "#workbook", label: "Tax-year workbook" },
+  { href: "#workbook", label: "KRA summary" },
 ];
 
 /** Room for the sticky header when a jump lands on a section. */
@@ -134,7 +134,7 @@ export default function LedgerPage({ searchParams }: PageProps<"/ledger">) {
   return (
     <>
       <PageHeader
-        title="Ledger"
+        title="Records"
         back={{ href: "/", label: "Home" }}
         jumps={JUMPS}
       />

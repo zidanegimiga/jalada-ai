@@ -69,9 +69,8 @@ export function How() {
             />
           </h2>
           <p className="mt-8 max-w-[40ch] text-lead text-(--l-quiet-on-ink)">
-            Every piece of evidence goes through the same short path, and each
-            run is written down, so any entry can be traced back to where it
-            came from.
+            Every message and receipt takes the same short path, and every step
+            is noted, so you can always see where a record came from.
           </p>
         </div>
 

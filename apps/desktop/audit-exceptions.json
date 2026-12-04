@@ -1,0 +1,10 @@
+{
+  "accepted": [
+    {
+      "package": "tar",
+      "only_through": ["node-gyp"],
+      "reason": "Used only while installing, by node-gyp, to unpack Electron's own header archive, downloaded over HTTPS and checked against Electron's published checksums. No node-gyp release accepts a fixed tar yet, and tar 8 breaks node-gyp. Not shipped in the app.",
+      "review_by": "2027-03-01"
+    }
+  ]
+}

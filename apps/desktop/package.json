@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "ELECTRON_RUN_AS_NODE=1 electron node_modules/vitest/vitest.mjs run",
     "e2e": "playwright test",
-    "postinstall": "electron-rebuild --force --only better-sqlite3-multiple-ciphers"
+    "postinstall": "electron-rebuild --force --only better-sqlite3-multiple-ciphers",
+    "audit": "node scripts/audit.mjs"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
@@ -27,6 +28,7 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@jalada/sync": "file:../../packages/sync",
     "better-sqlite3-multiple-ciphers": "^13.2.0"
   }
 }
