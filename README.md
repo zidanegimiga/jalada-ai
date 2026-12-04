@@ -1,53 +1,83 @@
 # Jalada AI
 
-Jalada AI keeps money records for people in Kenya who don't have an accountant.
+Bookkeeping for people in Kenya who will never hire an accountant.
 
-You send it a receipt photo, a PDF or a forwarded M-Pesa message. It works out what the money was for (business or personal, earned income or support from family, a work cost or a household cost), puts it in a category, keeps the original as evidence and saves it to a ledger. Over the month that ledger shows where your money went. At filing time it gives you the figures grouped the way the KRA iTax return asks for them.
+Forward an M-Pesa message, snap a receipt or drop in a PDF. Jalada reads it, works out what the money was for, files it under the right category and keeps the original as proof. Over the month that becomes a clear picture of where the money went. At filing time it becomes the figures the KRA iTax return asks for, already grouped the way the form wants them.
 
-## Why I'm building it
+## The problem
 
-I've been salaried for some time, freelanced for some, had clients deduct withholding tax, and got support from family between jobs. When it came to filing my return, I had to rebuild the whole year from bank and M-Pesa statements and work out which deposits were income and which weren't. Receipts and withholding certificates were spread across email, WhatsApp and paper.
+I have been salaried, I have freelanced, and I have had clients deduct withholding tax before paying me. Every June the same thing happened: I rebuilt the year from bank and M-Pesa statements, guessed which deposits were income, and hunted for certificates and receipts across email, WhatsApp and paper.
 
-A lot of people are in the same position: mixed income, many small payments, money for the business and for the house going through the same M-Pesa line, and often a small phone with little data. Jalada AI is meant to make keeping records take seconds, and make filing time boring.
+That is normal here. Most people earn from more than one place, money for the business and for the house runs through the same M-Pesa line, payments are small and many, and the phone in their hand is often a cheap Android with little data. Accounting software assumes a desk, a bookkeeper and a bank feed. Jalada assumes a phone, a patchy connection and thirty seconds of attention.
 
-A few rules the product sticks to:
+The goal is simple: keeping records should take seconds, and filing should be boring.
 
-- It never decides on its own that something is taxable or deductible. Anything it is unsure about goes to a review queue, and you confirm or correct it with one tap.
-- Every ledger entry links back to the original receipt, message or file, and to how it was categorised.
-- Financial data is personal data under the Data Protection Act. You can export or delete everything.
+## What the product will and won't do
 
-## How it will work
+These rules shape every screen and every line of the pipeline.
 
-Every piece of evidence goes through a short pipeline:
+- It never decides your tax for you. Jalada proposes; you confirm. Anything it is unsure about lands in a short review queue that takes one tap per item, and nothing counts as a financial record until you confirm it.
+- Every figure can be traced. Each entry links back to the message, photo or file it came from, and to the steps that read and categorised it.
+- It learns from you, not from everyone. When you correct a category, your choice is used first next time for that counterparty, before any rule or model.
+- Money is counted once. A receipt and the M-Pesa payment that settled it become one transaction. A transfer between your own accounts is not income. A payment covered by a withholding certificate is linked to it, so the tax already deducted is not counted twice.
+- Your data is yours. Financial records are personal data under the Data Protection Act. You can download everything, originals included, or delete your account and all of it. No language model sees your records until you have agreed to the provider by name.
+
+## What works today
+
+- Sign up with email or Google. Add evidence on the web, through a Telegram bot, or by pasting an M-Pesa message.
+- M-Pesa messages and withholding certificates are read with rules, photos with Tesseract, and anything else with a language model when one is set up.
+- The review queue, the ledger, and a monthly view of money in and out, split between business and personal.
+- Receipts matched to the payments that settled them, with suggestions you accept or undo.
+- An Excel workbook for one tax year, grouped by iTax section, with formulas protected against spreadsheet injection.
+- An assistant that answers questions about your own records on the web and in Telegram. Its figures are checked against your data before you see them, and any change it suggests waits for your confirmation.
+- A landing page, and a web app that installs on a phone and shows a clear page when the connection drops.
+- A desktop app, in progress, that keeps an encrypted copy of your records on the computer so you can read and add to them offline.
+- Running on free hosting, so the cost of trying it is nothing.
+
+Next is a phone app for Android and iOS built with Expo (decision 0031). The desktop's sync engine has already been pulled into a shared package so both apps settle offline edits by the same rules (decision 0032).
+
+## How a receipt becomes a ledger entry
+
+Every piece of evidence goes through four steps:
 
 1. **Detect** what it is: an M-Pesa message, a statement, a receipt photo, a withholding certificate, a payslip or free text.
-2. **Extract** the date, amount, counterparty, reference and any tax amounts. Fixed formats like M-Pesa messages are parsed with rules. OCR and a language model are only used when rules can't cope.
-3. **Classify** the purpose and category, checking your own past choices for that counterparty first.
-4. **Verify** the result: valid fields, amounts that add up, a plausible date, no duplicate M-Pesa code, and enough confidence. Anything that fails goes to review.
+2. **Extract** the date, amount, counterparty, reference and any tax. Known formats are parsed with rules, which are free, instant and give the same answer every time. OCR and a language model are only used when rules can't cope.
+3. **Classify** the purpose and category: your own past choices first, then rules, then a model.
+4. **Verify** the result: valid fields, totals that add up, a plausible date, no duplicate M-Pesa code, and enough confidence. A failed model extraction gets one retry with the problems as feedback. Anything still failing goes to review.
 
-Each run records its steps, timings and model usage, so any entry can be traced back to its evidence. The scoring script in [`evals/`](evals/) runs the pipeline over invented fixtures and fails CI if accuracy drops.
+Each run has a budget for attempts, tokens and cost, and records every step with its timing and model usage. Any entry can be traced back to exactly how it was produced.
 
-## Status
+Accuracy is measured, not assumed. [`evals/`](evals/) holds invented M-Pesa messages, certificates, receipt photos and assistant conversations with the answers they should produce. CI fails if extraction, classification or verifier accuracy drops, or if the assistant ever leaks another person's figures, follows an instruction planted in a payment description, or quotes a number it cannot ground in your records. [`evals/README.md`](evals/README.md) explains each score.
 
-Early. You can create an account with email or Google, upload receipts and PDFs, and paste M-Pesa messages. M-Pesa messages and withholding certificates are read with rules, photos with Tesseract, and anything else with a language model when one is set up. Each proposed entry is confirmed or corrected with one tap, and every choice teaches the classifier for next time. Confirmed entries make up the ledger and the monthly view of money in and out, split between business and personal, and can be downloaded as an Excel workbook for one tax year, grouped the way the iTax return asks. Receipts and messages can also be sent through a Telegram bot. You can download everything held about you, originals included, or delete your account and all of it. It is set up to run on free hosting.
+## Engineering decisions
 
-Visitors who are not signed in see a landing page that explains the app. The web app can be installed on a phone or computer, and shows a clear page when the connection drops. An assistant answers questions about your own records on the web and in Telegram, once you agree to a language model reading them; nothing goes to a model before that. A desktop app is under way: it signs in through the browser and keeps an encrypted copy of your records on the computer, so they can be read and added to offline.
+The interesting constraints are cost, trust and connectivity. A few choices that follow from them:
+
+- Ports and adapters, organised by feature. Each module (accounts, evidence, pipeline, ledger, exports, telegram, agent) keeps its business rules apart from the database, storage, model and OCR code that serve them. Import rules between modules are enforced in CI with import-linter. Swapping a provider is one adapter and one line in `composition.py`.
+- Models are configuration. A catalogue lists the models the app knows, and a chain in settings says which to try in order. A rate limit, outage, timeout, oversized input or malformed answer moves to the next model. Gemini, Ollama and any OpenAI-compatible provider are supported, and adding a model of those kinds needs no code (decision 0021).
+- Data rules enforced by the app, not by memory. Free model tiers and local models are for invented data only. In production the API refuses to start with a model until it is explicitly marked safe for real data, and it only calls a model for people who accepted the current provider notice (decisions 0012 and 0026).
+- Evidence encrypted before it leaves the API. Each file is sealed with AES-256-GCM, bound to its object name, and tagged with the key that sealed it, so keys can be rotated without re-encrypting the archive.
+- One database, until it hurts. Jobs run from a Postgres queue with `SKIP LOCKED` instead of a separate broker. On free hosting the job loop runs inside the API process, and a dedicated worker takes over when there is money for one (decision 0019).
+- Offline without data loss. The desktop app queues changes with idempotency keys, follows a change feed from the server, and shows a real conflict to the person instead of silently picking a winner.
+- The contract is tested. The API's OpenAPI document is committed, a test fails when the code drifts from it, and the web app's types are generated from it. Another test keeps the local and production settings files in step with the code.
+
+Each of these has a short decision record in [`docs/adr/`](docs/adr/) with the options that lost and why. The product thinking lives in [`docs/design/`](docs/design/), and notes on Kenyan tax, M-Pesa formats and withholding certificates in [`docs/domain/`](docs/domain/).
 
 ## Stack
 
 | Part | Tools |
 | --- | --- |
-| API and worker | Python 3.12, FastAPI, Pydantic, uv |
+| API and worker | Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, uv |
 | Web app | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui with Base UI; GSAP and Lenis on the landing page only |
 | Desktop app | Electron, React with Vite, SQLite encrypted with SQLCipher, keys in the system keychain |
-| Reading evidence | pdfplumber, Tesseract, Gemini or Ollama behind one interface |
+| Shared app code | `@jalada/sync`, plain TypeScript with no dependencies, linked into each app with a `file:` dependency |
+| Reading evidence | pdfplumber, Tesseract, and a model chain over Gemini, Ollama or any OpenAI-compatible API |
 | Assistant | LangGraph inside one adapter, over the same model chain |
-| Tests | pytest, Vitest, Testing Library, Playwright |
-| Quality | ruff, mypy (strict), ESLint, pip-audit, npm audit, gitleaks |
 | Storage | PostgreSQL, S3-compatible object storage (SeaweedFS locally), evidence encrypted with AES-GCM |
-| Running it | Docker, docker compose, GitHub Actions |
-
-Every one of these choices has a short decision record in [`docs/adr/`](docs/adr/) explaining what else was considered and why.
+| Tests | pytest, Vitest, Testing Library, Playwright, axe |
+| Quality | ruff, mypy (strict), import-linter, ESLint, pip-audit, npm audit, gitleaks |
+| Monitoring | Sentry for errors, optional OpenTelemetry traces of the assistant (such as Langfuse) |
+| Hosting | Render for the API, Netlify for the web app, Neon for Postgres, Cloudflare R2 for evidence, all on free plans |
 
 ## Project layout
 
@@ -85,19 +115,40 @@ jalada-ai/
 │       │   └── shared/       types both sides use
 │       ├── tests/            unit tests, run inside Electron's own Node
 │       └── e2e/              starts the built app and checks it
-├── evals/                    invented fixtures and the pipeline scoring script
+├── packages/
+│   └── sync/                 offline changes, change feed and conflicts, shared by the desktop and phone apps
+├── evals/                    invented fixtures and the pipeline, photo and assistant scoring scripts
 ├── infra/                    docker compose
 ├── docs/
 │   ├── adr/                  decision records
 │   ├── design/               design documents
-│   └── domain/               notes on Kenyan tax and M-Pesa
+│   ├── domain/               notes on Kenyan tax and M-Pesa
+│   └── privacy/              where personal data goes outside Kenya
 ├── .github/                  CI workflows and Dependabot
 ├── AGENTS.md                 conventions for working in this repo
 ├── Makefile                  common commands
+├── render.yaml               the API on Render
+├── netlify.toml              the web app on Netlify
 └── pyproject.toml            Python workspace and tool settings
 ```
 
-The backend follows ports and adapters. Business logic only talks to interfaces, and each outside service (database, storage, model provider) sits behind an adapter, so swapping a provider means writing one adapter and changing one line in `composition.py`.
+## Beyond the free tier
+
+Free hosting is the right place to find out whether people want this. It is not where a financial product should stay, so the code is built to move.
+
+Every outside service sits behind a port, every setting comes from the environment, and everything runs in Docker. Moving to a large cloud is a matter of adapters and configuration, not a rewrite:
+
+| Service | Port in the code | Today | On AWS |
+| --- | --- | --- | --- |
+| Database | SQLAlchemy repositories, one per module | Neon Postgres | RDS or Aurora Postgres, no code change |
+| Evidence files | `EvidenceStore` | Cloudflare R2 through the S3 API | S3, no code change |
+| Job queue | `JobQueue` | Postgres | Postgres, or SQS behind the same port |
+| API and worker | Docker images | Render | ECS Fargate or App Runner, with the worker as its own service |
+| Language models | `LanguageModel`, with a registry of provider adapters | Gemini and OpenAI-compatible APIs | Bedrock, as one more provider adapter |
+| Evidence keys | key ring loaded from settings | environment variable | KMS envelope encryption behind the same key ring |
+| Secrets | settings from the environment | host settings | Secrets Manager injected as environment variables |
+
+AWS is the planned destination. For an AI product holding financial records it offers the strongest combination: KMS and CloudHSM for the keys that protect evidence, Bedrock for models under terms that exclude training on customer data, mature audit and compliance tooling, and a region in Cape Town, the closest major region to Kenya. GCP and Azure follow the same path: Cloud SQL or Azure Database for PostgreSQL, Cloud Storage through its S3-compatible interface or a Blob Storage adapter, Cloud KMS or Key Vault, and Vertex AI or Azure OpenAI as model providers.
 
 ## Running it
 
@@ -149,7 +200,7 @@ People can send receipts, PDFs and forwarded M-Pesa messages to a Telegram bot i
 3. Run `make up-telegram`. Locally the bot reads messages by polling, so no public address is needed.
 4. In the app, tap Link Telegram and open the link it gives you.
 
-Once deployed, set `JALADA_TELEGRAM_WEBHOOK_SECRET` to a long random value and run `jalada-telegram set-webhook`, so Telegram calls the app instead. Run it again after upgrading, so the webhook also receives button taps.
+Once deployed, Telegram should call the app instead. Render generates `JALADA_TELEGRAM_WEBHOOK_SECRET` from `render.yaml`. Run `jalada-telegram set-webhook` once, from your own computer, with that secret, the bot token and the production `JALADA_PUBLIC_URL` set for the command. Run it again after upgrading, so the webhook also receives button taps.
 
 With the assistant on, a message that ends with "?" or starts with `/ask` is a question rather than evidence. The worker answers it in the chat, and any change the assistant suggests comes with Confirm and Not now buttons. Every other message, typed cash notes included, is still kept as evidence.
 
@@ -212,7 +263,7 @@ What leaves the computer: requests to the API, over HTTPS, and nothing else. The
 make check
 ```
 
-This runs ruff, mypy, the API and worker tests, ESLint, the TypeScript check and the web tests, the same as CI. `make test-integration` runs the database tests against Postgres in Docker. `make format` fixes formatting.
+This runs ruff, mypy, the import rules between modules (import-linter), the API and worker tests, the pipeline and assistant evaluations, ESLint, the TypeScript check and the web tests, the same as CI. `make test-integration` runs the database tests against Postgres in Docker. `make format` fixes formatting.
 
 The API's contract lives in `apps/api/openapi.json`, and a test fails when the code no longer matches it. After changing the API on purpose, `make openapi` rewrites it and regenerates the web app's types in `apps/web/src/shared/api/api-types.ts`; CI fails if those are stale.
 
@@ -228,12 +279,10 @@ cd apps/desktop && npm run typecheck && npm test
 cd apps/desktop && npm run build && npm run e2e
 ```
 
+CI also scans every pull request for committed secrets with gitleaks, reviews any new dependency, and audits the Python and npm packages the apps ship with each week.
+
 After changing a table in a module's `adapters/tables.py`, generate a migration with `make migration name="what changed"`.
 
 ## Design
 
-The web app is built for small Android phones first: large text, big tap targets and light pages. It uses the Onest font and a black, pumpkin, ivory and flax palette, with a dark theme that follows the phone's setting.
-
-## Test data
-
-All receipts, statements and certificates in this repo are made up. Never commit real financial documents or `.env` files.
+The web app is built for small Android phones first: large text, tap targets of at least 44px, and light pages. It uses the Onest font and a black, pumpkin, ivory and flax palette, with a dark theme that follows the phone's setting. Every page is checked in both themes against WCAG 2.2 AA.
