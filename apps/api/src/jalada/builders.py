@@ -31,7 +31,9 @@ def build_s3_client(settings: Settings, config: "Config | None" = None) -> "S3Cl
         endpoint_url=settings.storage_endpoint_url,
         region=settings.storage_region,
         access_key=settings.storage_access_key,
-        secret_key=settings.storage_secret_key.get_secret_value(),
+        secret_key=(
+            settings.storage_secret_key.get_secret_value() if settings.storage_secret_key else None
+        ),
         config=config,
     )
 

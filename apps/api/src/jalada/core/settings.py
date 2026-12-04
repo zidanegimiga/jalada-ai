@@ -33,8 +33,9 @@ class Settings(BaseSettings):
     storage_endpoint_url: str | None = None
     storage_bucket: str = "jalada-evidence"
     storage_region: str = "us-east-1"
-    storage_access_key: str
-    storage_secret_key: SecretStr
+    # Leave both empty to use the host's own AWS credentials, such as an ECS task role.
+    storage_access_key: str | None = None
+    storage_secret_key: SecretStr | None = None
     # Base64 encoded 32-byte keys, comma separated. The first encrypts new evidence.
     # Keep older keys after the first so evidence encrypted with them can still be read.
     evidence_keys: SecretStr
@@ -89,10 +90,24 @@ class Settings(BaseSettings):
         default="development", validation_alias=AliasChoices("JALADA_VERSION", "RENDER_GIT_COMMIT")
     )
 
+    @field_validator("storage_access_key", "storage_secret_key", mode="before")
+    @classmethod
+    def empty_storage_key_is_none(cls, value: object) -> object:
+        return None if value == "" else value
+
     @field_validator("version")
     @classmethod
     def default_empty_version(cls, value: str) -> str:
         return value.strip() or "development"
+
+    @model_validator(mode="after")
+    def check_storage_settings(self) -> Self:
+        if (self.storage_access_key is None) != (self.storage_secret_key is None):
+            raise ValueError(
+                "Set both JALADA_STORAGE_ACCESS_KEY and JALADA_STORAGE_SECRET_KEY, or neither "
+                "to use the host's AWS credentials."
+            )
+        return self
 
     @model_validator(mode="after")
     def check_model_settings(self) -> Self:

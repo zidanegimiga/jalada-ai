@@ -10,10 +10,11 @@ if TYPE_CHECKING:
 def create_s3_client(
     endpoint_url: str | None,
     region: str,
-    access_key: str,
-    secret_key: str,
+    access_key: str | None,
+    secret_key: str | None,
     config: Config | None = None,
 ) -> "S3Client":
+    """Without keys, boto3 finds credentials itself: an AWS role, AWS_* variables or a profile."""
     return boto3.client(
         "s3",
         endpoint_url=endpoint_url,

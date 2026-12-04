@@ -88,3 +88,24 @@ def test_settings_cannot_be_changed_after_loading() -> None:
 
     with pytest.raises(ValidationError):
         settings.log_level = "DEBUG"  # type: ignore[misc]
+
+
+@pytest.mark.usefixtures("minimal_environment")
+def test_storage_keys_can_be_left_out_for_the_hosts_own_credentials(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("JALADA_STORAGE_ACCESS_KEY", "")
+    monkeypatch.setenv("JALADA_STORAGE_SECRET_KEY", "")
+
+    settings = load_settings()
+
+    assert settings.storage_access_key is None
+    assert settings.storage_secret_key is None
+
+
+@pytest.mark.usefixtures("minimal_environment")
+def test_storage_needs_both_keys_or_neither(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("JALADA_STORAGE_SECRET_KEY")
+
+    with pytest.raises(ValidationError, match="or neither"):
+        load_settings()
