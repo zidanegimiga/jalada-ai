@@ -1,7 +1,7 @@
 # Models Jalada AI knows how to call. Adding a model is an entry here (or in
 # JALADA_EXTRA_MODELS); using it is adding its name to JALADA_MODEL_CHAIN.
 #
-# provider        the adapter: gemini, ollama or openai_compatible
+# provider        the adapter: bedrock, gemini, ollama or openai_compatible
 # model           the provider's own id
 # account         the JALADA_MODEL_PROVIDERS entry with its key and address (default: provider)
 # vision          can read photos
@@ -59,6 +59,20 @@ timeout_seconds = 300
 # provider = "openai_compatible"
 # account = "openrouter"
 # model = "vendor/model-id"
+# vision = true
+# context_tokens = 128_000
+# input_price = "0.00"
+# output_price = "0.00"
+
+# A model on Amazon Bedrock (decision 0033), reached with the host's AWS credentials. Needs a
+# "bedrock" entry in JALADA_MODEL_PROVIDERS with the region, such as
+# {"bedrock": {"region": "eu-west-1"}}. The model id is the one Bedrock shows for the model,
+# or an inference profile id. Check the price on Bedrock's pricing page for that region.
+#
+# [[model]]
+# name = "bedrock-some-model"
+# provider = "bedrock"
+# model = "<bedrock-model-or-inference-profile-id>"
 # vision = true
 # context_tokens = 128_000
 # input_price = "0.00"

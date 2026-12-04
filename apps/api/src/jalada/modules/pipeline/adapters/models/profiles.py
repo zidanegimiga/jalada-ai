@@ -18,7 +18,7 @@ CATALOGUE = Path(__file__).with_name("catalogue.toml")
 @dataclass(frozen=True)
 class ModelProfile:
     name: str
-    # Which adapter talks to it: gemini, ollama, openai_compatible.
+    # Which adapter talks to it: bedrock, gemini, ollama, openai_compatible.
     provider: str
     # The provider's own id for the model.
     model: str
