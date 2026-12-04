@@ -54,7 +54,7 @@ Accuracy is measured, not assumed. [`evals/`](evals/) holds invented M-Pesa mess
 The interesting constraints are cost, trust and connectivity. A few choices that follow from them:
 
 - Ports and adapters, organised by feature. Each module (accounts, evidence, pipeline, ledger, exports, telegram, agent) keeps its business rules apart from the database, storage, model and OCR code that serve them. Import rules between modules are enforced in CI with import-linter. Swapping a provider is one adapter and one line in `composition.py`.
-- Models are configuration. A catalogue lists the models the app knows, and a chain in settings says which to try in order. A rate limit, outage, timeout, oversized input or malformed answer moves to the next model. Gemini, Ollama and any OpenAI-compatible provider are supported, and adding a model of those kinds needs no code (decision 0021).
+- Models are configuration. A catalogue lists the models the app knows, and a chain in settings says which to try in order. A rate limit, outage, timeout, oversized input or malformed answer moves to the next model. Gemini, Amazon Bedrock, Ollama and any OpenAI-compatible provider are supported, and adding a model of those kinds needs no code (decision 0021).
 - Data rules enforced by the app, not by memory. Free model tiers and local models are for invented data only. In production the API refuses to start with a model until it is explicitly marked safe for real data, and it only calls a model for people who accepted the current provider notice (decisions 0012 and 0026).
 - Evidence encrypted before it leaves the API. Each file is sealed with AES-256-GCM, bound to its object name, and tagged with the key that sealed it, so keys can be rotated without re-encrypting the archive.
 - One database, until it hurts. Jobs run from a Postgres queue with `SKIP LOCKED` instead of a separate broker. On free hosting the job loop runs inside the API process, and a dedicated worker takes over when there is money for one (decision 0019).
@@ -71,7 +71,7 @@ Each of these has a short decision record in [`docs/adr/`](docs/adr/) with the o
 | Web app | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui with Base UI; GSAP and Lenis on the landing page only |
 | Desktop app | Electron, React with Vite, SQLite encrypted with SQLCipher, keys in the system keychain |
 | Shared app code | `@jalada/sync`, plain TypeScript with no dependencies, linked into each app with a `file:` dependency |
-| Reading evidence | pdfplumber, Tesseract, and a model chain over Gemini, Ollama or any OpenAI-compatible API |
+| Reading evidence | pdfplumber, Tesseract, and a model chain over Gemini, Amazon Bedrock, Ollama or any OpenAI-compatible API |
 | Assistant | LangGraph inside one adapter, over the same model chain |
 | Storage | PostgreSQL, S3-compatible object storage (SeaweedFS locally), evidence encrypted with AES-GCM |
 | Tests | pytest, Vitest, Testing Library, Playwright, axe |
@@ -136,19 +136,20 @@ jalada-ai/
 
 Free hosting is the right place to find out whether people want this. It is not where a financial product should stay, so the code is built to move.
 
-Every outside service sits behind a port, every setting comes from the environment, and everything runs in Docker. Moving to a large cloud is a matter of adapters and configuration, not a rewrite:
+Every outside service sits behind a port, every setting comes from the environment, and everything runs in Docker. The AWS adapters are already built (decision 0033), so moving there is configuration, not a rewrite:
 
-| Service | Port in the code | Today | On AWS |
-| --- | --- | --- | --- |
-| Database | SQLAlchemy repositories, one per module | Neon Postgres | RDS or Aurora Postgres, no code change |
-| Evidence files | `EvidenceStore` | Cloudflare R2 through the S3 API | S3, no code change |
-| Job queue | `JobQueue` | Postgres | Postgres, or SQS behind the same port |
-| API and worker | Docker images | Render | ECS Fargate or App Runner, with the worker as its own service |
-| Language models | `LanguageModel`, with a registry of provider adapters | Gemini and OpenAI-compatible APIs | Bedrock, as one more provider adapter |
-| Evidence keys | key ring loaded from settings | environment variable | KMS envelope encryption behind the same key ring |
-| Secrets | settings from the environment | host settings | Secrets Manager injected as environment variables |
+| Service | Today | On AWS |
+| --- | --- | --- |
+| Database | Neon Postgres | RDS or Aurora Postgres, no code change |
+| Evidence files | Cloudflare R2 through the S3 API, with an access key | S3, using the task's own role, with no key in settings |
+| Evidence keys | encryption keys in an environment variable | data keys wrapped by KMS, unwrapped once at start-up, every use in CloudTrail |
+| Language models | Gemini and OpenAI-compatible APIs | Amazon Bedrock through the Converse API, in the same fallback chain |
+| API and worker | Render | the same Docker images on ECS Fargate or App Runner, with the worker as its own service |
+| Secrets | host settings | Secrets Manager, injected as environment variables |
 
-AWS is the planned destination. For an AI product holding financial records it offers the strongest combination: KMS and CloudHSM for the keys that protect evidence, Bedrock for models under terms that exclude training on customer data, mature audit and compliance tooling, and a region in Cape Town, the closest major region to Kenya. GCP and Azure follow the same path: Cloud SQL or Azure Database for PostgreSQL, Cloud Storage through its S3-compatible interface or a Blob Storage adapter, Cloud KMS or Key Vault, and Vertex AI or Azure OpenAI as model providers.
+On AWS the app needs no long-lived secret for storage, evidence keys or models. Revoking the role's access to the KMS key locks every stored receipt.
+
+AWS is the right destination for an AI product that holds financial records. KMS keeps the keys that protect evidence out of the app's settings, Bedrock offers models from several vendors under terms that exclude training on customer data, the audit and compliance tooling is mature, and the Cape Town region is the closest major region to Kenya. GCP and Azure would follow the same route: their key services behind the same key source port, and Vertex AI or Azure OpenAI as model providers.
 
 ## Running it
 
@@ -172,7 +173,7 @@ cp .env.example .env
 
 Fixed formats (M-Pesa messages, withholding certificates) are read with rules. Photos go through Tesseract first. When neither works, a language model reads the evidence, if one is set up. Without one, that evidence simply waits for review.
 
-Models are chosen in settings, not code (decision 0021). `JALADA_MODEL_CHAIN` lists models from the catalogue in `apps/api/src/jalada/modules/pipeline/adapters/models/catalogue.toml`, in the order to try them; if one fails (rate limit, outage, timeout, an answer that does not match, input too large), the next takes over. `JALADA_MODEL_PROVIDERS` holds each provider's key and address as JSON. Gemini, Ollama and any OpenAI-compatible provider (OpenAI, OpenRouter, Groq and others) are supported; a new model of those kinds is a catalogue entry or a `JALADA_EXTRA_MODELS` entry, with no code.
+Models are chosen in settings, not code (decision 0021). `JALADA_MODEL_CHAIN` lists models from the catalogue in `apps/api/src/jalada/modules/pipeline/adapters/models/catalogue.toml`, in the order to try them; if one fails (rate limit, outage, timeout, an answer that does not match, input too large), the next takes over. `JALADA_MODEL_PROVIDERS` holds each provider's key and address as JSON. Gemini, Amazon Bedrock, Ollama and any OpenAI-compatible provider (OpenAI, OpenRouter, Groq and others) are supported; a new model of those kinds is a catalogue entry or a `JALADA_EXTRA_MODELS` entry, with no code.
 
 For Gemini, in `.env`:
 
