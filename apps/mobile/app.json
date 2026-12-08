@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Jalada AI",
+    "slug": "jalada",
+    "version": "0.1.0",
+    "scheme": "jalada",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "ai.jalada.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "ai.jalada.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "permissions": [],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#F4F3E8",
+          "dark": {
+            "backgroundColor": "#0C0C0A"
+          }
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
