@@ -1,0 +1,26 @@
+{
+  "accepted": [
+    {
+      "package": "glob",
+      "only_through": [
+        "@jest/reporters",
+        "jest-config",
+        "jest-runtime",
+        "test-exclude"
+      ],
+      "reason": "Used only by Jest while the tests run, on file patterns from this project. Never bundled into the app. It comes in through Jest's own coverage and config packages, which jest-expo 58 requires.",
+      "review_by": "2027-03-01"
+    },
+    {
+      "package": "minimatch",
+      "only_through": [
+        "@expo/fingerprint",
+        "@redocly/openapi-core",
+        "glob",
+        "test-exclude"
+      ],
+      "reason": "Used only on the computer that builds or tests the app: Expo's build fingerprint, the API type generator and Jest, all on patterns from this project, never on anything a person sends. Never bundled into the app. @expo/fingerprint 0.22.0, the newest release, still asks for this minimatch range.",
+      "review_by": "2027-03-01"
+    }
+  ]
+}

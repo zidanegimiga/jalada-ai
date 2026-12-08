@@ -1,0 +1,36 @@
+name: Mobile
+
+on:
+  pull_request:
+    paths: &mobile-paths
+      - "apps/mobile/**"
+      - "apps/api/openapi.json"
+      - ".github/workflows/mobile.yml"
+  push:
+    branches: [main]
+    paths: *mobile-paths
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+      # The API types are generated from apps/api/openapi.json and must match it.
+      - run: npm run types && git diff --exit-code src/shared/api/api-types.ts
+      - run: npm run typecheck
+      - run: npm test
+      # Accepted advisories, with reasons and review dates, are in audit-exceptions.json.
+      - run: npm run audit
