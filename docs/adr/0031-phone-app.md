@@ -34,15 +34,17 @@ What a phone app must do:
 |---|---|
 | Framework and builds | Expo SDK 58, with development builds; Expo Go only for quick checks |
 | Places and navigation | `expo-router`: one file per screen, laid out like the web app's `src/app` |
-| Look | NativeWind 4, with the web app's colours, Onest and spacing as Tailwind tokens |
+| Look | NativeWind 4 (with Tailwind CSS 3 and the Reanimated version it needs), with the web app's colours, Onest and spacing as Tailwind tokens |
+| Icons and font | `lucide-react-native`, the web app's icon set, drawn with `react-native-svg`; Onest from `@expo-google-fonts/onest` |
 | Records on the phone | `expo-sqlite` with SQLCipher switched on, one database per account |
 | Database key and session | `expo-secure-store` (Android Keystore and the iOS Keychain) |
-| Sign-in | The system browser through `expo-web-browser`, then the same device session as the desktop app |
+| Sign-in | The system browser through `expo-web-browser`, then the same device session as the desktop app; `expo-crypto` for the PKCE values |
 | Receipts and messages | `expo-image-picker` for the camera; a share target for text and images |
 | Sync | The shared `@jalada/sync` package (0032), the same code the desktop app runs |
 | Tests | `jest-expo` with Testing Library for components; Maestro for the main journeys on an emulator |
+| API types | Generated from `apps/api/openapi.json` with `openapi-typescript`, as in the web app |
 
-**Sign-in.** As on the desktop, the app opens the web app's sign-in in the system browser, with a Proof Key for Code Exchange (PKCE) challenge. The web app hands back a short-lived code through a `jalada://` link, and the app exchanges it with its verifier at `/v1/auth/device/token` for a device session. Another app could register the same link, but without the verifier the code is useless. The session token is kept in secure storage and sent as a bearer token; it never reaches a cookie or plain storage.
+**Sign-in.** As on the desktop, the app opens the web app's sign-in (`/phone/sign-in`, which names the phone so nobody allows the wrong app) in the system browser, with a Proof Key for Code Exchange (PKCE) challenge. The web app hands back a short-lived code through a `jalada://` link, and the app exchanges it with its verifier at `/v1/auth/device/token` for a device session. Another app could register the same link, but without the verifier the code is useless. The session token is kept in secure storage and sent as a bearer token; it never reaches a cookie or plain storage.
 
 **Records on the phone.** One SQLCipher database per account, with a random 256-bit key kept in secure storage. Signing out deletes the database and the key. The same tables, migrations and sync rules as the desktop app, from the shared package.
 

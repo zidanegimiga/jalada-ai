@@ -34,7 +34,7 @@ These rules shape every screen and every line of the pipeline.
 - A desktop app, in progress, that keeps an encrypted copy of your records on the computer so you can read and add to them offline.
 - Running on free hosting, so the cost of trying it is nothing.
 
-Next is a phone app for Android and iOS built with Expo (decision 0031). The desktop's sync engine has already been pulled into a shared package so both apps settle offline edits by the same rules (decision 0032).
+A phone app for Android and iOS, built with Expo, has started (decision 0031). It signs in through the browser, keeps its session in the phone's secure storage, and shows Home, Needs a look, Records and Account with the web app's words and look. Next it adds messages and receipts from the camera and the Share menu, then works offline on the same sync engine as the desktop, which already lives in a shared package (decision 0032).
 
 ## How a receipt becomes a ledger entry
 
@@ -70,6 +70,7 @@ Each of these has a short decision record in [`docs/adr/`](docs/adr/) with the o
 | API and worker | Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, uv |
 | Web app | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui with Base UI; GSAP and Lenis on the landing page only |
 | Desktop app | Electron, React with Vite, SQLite encrypted with SQLCipher, keys in the system keychain |
+| Phone app | Expo with Expo Router, React Native, NativeWind with the web app's tokens, the session in the Android Keystore or iOS Keychain |
 | Shared app code | `@jalada/sync`, plain TypeScript with no dependencies, linked into each app with a `file:` dependency |
 | Reading evidence | pdfplumber, Tesseract, and a model chain over Gemini, Amazon Bedrock, Ollama or any OpenAI-compatible API |
 | Assistant | LangGraph inside one adapter, over the same model chain |
@@ -107,14 +108,22 @@ jalada-ai/
 │   │   │   └── shared/       components, api client, format, styles and config used everywhere
 │   │   ├── tests/            component/, unit/ and support/
 │   │   └── e2e/              Playwright journeys
-│   └── desktop/              Electron app that works offline
+│   ├── desktop/              Electron app that works offline
+│   │   ├── src/
+│   │   │   ├── main/         the database, sign-in, sync and all network access
+│   │   │   ├── preload/      the bridge, the window's only way to the main process
+│   │   │   ├── renderer/     the window, a React app
+│   │   │   └── shared/       types both sides use
+│   │   ├── tests/            unit tests, run inside Electron's own Node
+│   │   └── e2e/              starts the built app and checks it
+│   └── mobile/               Expo app for Android and iOS
 │       ├── src/
-│       │   ├── main/         the database, sign-in, sync and all network access
-│       │   ├── preload/      the bridge, the window's only way to the main process
-│       │   ├── renderer/     the window, a React app
-│       │   └── shared/       types both sides use
-│       ├── tests/            unit tests, run inside Electron's own Node
-│       └── e2e/              starts the built app and checks it
+│       │   ├── app/          routes only: sign-in, and the four places as tabs
+│       │   ├── features/     one folder per feature, as in the web app
+│       │   ├── platform/     ports for secure storage, the browser and crypto, with Expo adapters
+│       │   ├── composition/  builds the services once and hands them to the screens
+│       │   └── shared/       config, the API client, formatting and building blocks
+│       └── tests/            unit/ and component/, with fakes in support/
 ├── packages/
 │   └── sync/                 offline changes, change feed and conflicts, shared by the desktop and phone apps
 ├── evals/                    invented fixtures and the pipeline, photo and assistant scoring scripts
@@ -258,6 +267,16 @@ Installing rebuilds the encrypted SQLite driver for Electron. Each person's reco
 
 What leaves the computer: requests to the API, over HTTPS, and nothing else. The window cannot reach the network at all, and the app's own code reaches only the API's exact address; anything else is refused before it is sent and logged by site only (decision 0030). The browser is opened only for pages of the web app, such as sign-in.
 
+### Phone app
+
+The phone app talks to the API directly and signs in through the web app in the browser, like the desktop app. Run from source on the Android emulator, it uses the local stack through `10.0.2.2`, the emulator's name for your computer, so start that first (`make up`). On a real phone, set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` to your computer's address on the same network. Release builds use the live service, and only over HTTPS.
+
+```bash
+cd apps/mobile && npm install && npm run android
+```
+
+This opens the app in Expo Go on the emulator. Expo Go cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app. A development build (`npx expo run:android`, which needs Java 17, or Expo's build service) gets the link straight back.
+
 ## Checks
 
 ```bash
@@ -278,6 +297,12 @@ cd apps/desktop && npm run typecheck && npm test
 
 ```bash
 cd apps/desktop && npm run build && npm run e2e
+```
+
+The phone app's checks, also run in CI, include a check that its API types match `apps/api/openapi.json`:
+
+```bash
+cd apps/mobile && npm run typecheck && npm test && npm run audit
 ```
 
 CI also scans every pull request for committed secrets with gitleaks, reviews any new dependency, and audits the Python and npm packages the apps ship with each week.
