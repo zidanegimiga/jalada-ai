@@ -15,16 +15,20 @@ export function Button({
   onPress,
   variant = "primary",
   disabled = false,
+  label,
 }: {
   children: ReactNode;
   onPress: () => void;
   variant?: keyof typeof VARIANTS;
   disabled?: boolean;
+  /** What a screen reader says, when the words on the button need more to be clear. */
+  label?: string;
 }) {
   const style = VARIANTS[variant];
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

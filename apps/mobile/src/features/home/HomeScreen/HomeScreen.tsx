@@ -2,6 +2,8 @@ import { Text } from "react-native";
 
 import { useApiQuery } from "@/composition/useApiQuery";
 import { useSession } from "@/features/auth/SessionProvider";
+import { ChangesPanel } from "@/features/changes/ChangesPanel";
+import { useLedger } from "@/features/ledger/LedgerProvider";
 import { RecentList, type EvidenceItem } from "@/features/evidence/RecentList";
 import { Screen } from "@/shared/components/Screen";
 import { StateMessage } from "@/shared/components/StateMessage";
@@ -15,6 +17,7 @@ import { FirstVisit } from "../FirstVisit";
  */
 export function HomeScreen() {
   const session = useSession();
+  const ledger = useLedger();
   const recent = useApiQuery<{ items: EvidenceItem[] }>("/v1/evidence");
   const name =
     session.status === "signed-in" ? firstName(session.account.name) : "there";
@@ -24,8 +27,12 @@ export function HomeScreen() {
     <Screen
       title={`Hello, ${name}`}
       refreshing={recent.loading && items !== null}
-      onRefresh={() => void recent.refresh()}
+      onRefresh={() => {
+        void recent.refresh();
+        void ledger.sync.pull();
+      }}
     >
+      <ChangesPanel />
       {items === null ? (
         <StateMessage
           loading={recent.loading}
