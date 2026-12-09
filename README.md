@@ -32,9 +32,8 @@ These rules shape every screen and every line of the pipeline.
 - An assistant that answers questions about your own records on the web and in Telegram. Its figures are checked against your data before you see them, and any change it suggests waits for your confirmation.
 - A landing page, and a web app that installs on a phone and shows a clear page when the connection drops.
 - A desktop app, in progress, that keeps an encrypted copy of your records on the computer so you can read and add to them offline.
+- A phone app for Android, built with Expo so iOS can follow from the same code (decision 0031). It keeps an encrypted copy of your records on the phone and works offline on the same sync engine as the desktop (decisions 0032 and 0035). Messages pasted in, receipt photos from the camera and messages shared from the Messages app are saved on the phone first, and each one says whether it is saved there, on its way, or confirmed by the server (decision 0036). Payments under Needs a look can be confirmed offline, and records can be searched offline.
 - Running on free hosting, so the cost of trying it is nothing.
-
-Next is a phone app for Android and iOS built with Expo (decision 0031). The desktop's sync engine has already been pulled into a shared package so both apps settle offline edits by the same rules (decision 0032).
 
 ## How a receipt becomes a ledger entry
 
@@ -70,11 +69,12 @@ Each of these has a short decision record in [`docs/adr/`](docs/adr/) with the o
 | API and worker | Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, uv |
 | Web app | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui with Base UI; GSAP and Lenis on the landing page only |
 | Desktop app | Electron, React with Vite, SQLite encrypted with SQLCipher, keys in the system keychain |
+| Phone app | Expo with Expo Router, React Native, NativeWind with the web app's tokens, SQLite encrypted with SQLCipher (`expo-sqlite`), keys and the session in the Android Keystore or iOS Keychain, the system camera and Share menu |
 | Shared app code | `@jalada/sync`, plain TypeScript with no dependencies, linked into each app with a `file:` dependency |
 | Reading evidence | pdfplumber, Tesseract, and a model chain over Gemini, Amazon Bedrock, Ollama or any OpenAI-compatible API |
 | Assistant | LangGraph inside one adapter, over the same model chain |
 | Storage | PostgreSQL, S3-compatible object storage (SeaweedFS locally), evidence encrypted with AES-GCM |
-| Tests | pytest, Vitest, Testing Library, Playwright, axe |
+| Tests | pytest, Vitest, Jest, Testing Library, Playwright, axe, Maestro |
 | Quality | ruff, mypy (strict), import-linter, ESLint, pip-audit, npm audit, gitleaks |
 | Monitoring | Sentry for errors, optional OpenTelemetry traces of the assistant (such as Langfuse) |
 | Hosting | Render for the API, Netlify for the web app, Neon for Postgres, Cloudflare R2 for evidence, all on free plans |
@@ -107,14 +107,23 @@ jalada-ai/
 │   │   │   └── shared/       components, api client, format, styles and config used everywhere
 │   │   ├── tests/            component/, unit/ and support/
 │   │   └── e2e/              Playwright journeys
-│   └── desktop/              Electron app that works offline
+│   ├── desktop/              Electron app that works offline
+│   │   ├── src/
+│   │   │   ├── main/         the database, sign-in, sync and all network access
+│   │   │   ├── preload/      the bridge, the window's only way to the main process
+│   │   │   ├── renderer/     the window, a React app
+│   │   │   └── shared/       types both sides use
+│   │   ├── tests/            unit tests, run inside Electron's own Node
+│   │   └── e2e/              starts the built app and checks it
+│   └── mobile/               Expo app for Android and iOS
 │       ├── src/
-│       │   ├── main/         the database, sign-in, sync and all network access
-│       │   ├── preload/      the bridge, the window's only way to the main process
-│       │   ├── renderer/     the window, a React app
-│       │   └── shared/       types both sides use
-│       ├── tests/            unit tests, run inside Electron's own Node
-│       └── e2e/              starts the built app and checks it
+│       │   ├── app/          routes only: sign-in, and the four places as tabs
+│       │   ├── features/     one folder per feature, as in the web app
+│       │   ├── platform/     ports for the phone's features, from secure storage to the Share menu, with Expo adapters
+│       │   ├── composition/  builds the services once and hands them to the screens
+│       │   └── shared/       config, the API client, formatting and building blocks
+│       ├── tests/            unit/ and component/, with fakes in support/
+│       └── e2e/              Maestro journeys on the emulator
 ├── packages/
 │   └── sync/                 offline changes, change feed and conflicts, shared by the desktop and phone apps
 ├── evals/                    invented fixtures and the pipeline, photo and assistant scoring scripts
@@ -258,13 +267,55 @@ Installing rebuilds the encrypted SQLite driver for Electron. Each person's reco
 
 What leaves the computer: requests to the API, over HTTPS, and nothing else. The window cannot reach the network at all, and the app's own code reaches only the API's exact address; anything else is refused before it is sent and logged by site only (decision 0030). The browser is opened only for pages of the web app, such as sign-in.
 
+### Phone app
+
+The phone app talks to the API directly and signs in through the web app in the browser, like the desktop app. Run from source on the Android emulator, it uses the local stack through `10.0.2.2`, the emulator's name for your computer, so start that first (`make up`). On a real phone, set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` to your computer's address on the same network. Release builds use the live service, and only over HTTPS.
+
+The full app needs a development build, because Expo Go has no SQLCipher and no Share menu target. Building one on your computer needs Java 17 and the Android SDK; the first build downloads Gradle and its packages, which takes a while:
+
+```bash
+cd apps/mobile && npm install && npx expo run:android
+```
+
+This installs the app on the running emulator and loads it from your computer, so changes show straight away. Without Java, Expo's build service can make the same development build (see Builds below): install the APK it gives on the emulator, start the local stack and `npx expo start`, then open Jalada AI on the emulator.
+
+For a quick look without building, `npm run android` opens the app in Expo Go. There it works online only and says it is not keeping records on the phone. Expo Go also cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app.
+
+Records on the phone are kept in one SQLCipher database per account, with a random key in the Android Keystore; signing out deletes both, along with any photos still waiting to be sent (decision 0035). What leaves the phone: requests to the API, and the web app's sign-in page in the browser.
+
+The main journeys run with [Maestro](https://maestro.mobile.dev) on the emulator, against the local stack and a development build. Make a test account on the local web app first, with an invented email, then:
+
+```bash
+cd apps/mobile && npm run e2e -- -e JALADA_EMAIL=you@example.test -e JALADA_PASSWORD=your-test-password
+```
+
+#### Builds
+
+Builds are made by Expo's build service from the profiles in `apps/mobile/eas.json` (decisions 0034 and 0037): `development`, a debug APK that loads the app from your computer; `preview`, an APK to install directly for testers; and `production`, an App Bundle for Google Play. Expo keeps the signing key and raises the version code of each production build.
+
+Setting it up once, with an Expo account:
+
+```bash
+cd apps/mobile && npm run eas -- login && npm run eas -- init
+```
+
+`init` writes the project id into `app.json`; commit that. Then make the first build by hand, so the signing key is created, and answer yes when asked to generate a keystore:
+
+```bash
+cd apps/mobile && npm run eas -- build --platform android --profile development
+```
+
+For CI, make an access token on expo.dev and add it to the repository's Actions secrets as `EXPO_TOKEN`. The Mobile build workflow then makes a preview APK each time the phone app's checks pass on `main`, and any profile on demand from the Actions tab. It builds nothing on pull requests, and nothing at all until the secret is there. Each build's page on expo.dev has the APK, as a link or a QR code.
+
+Release builds (`preview` and `production`) use the live service, so they can sign in only once the web app's `/phone/sign-in` page is live.
+
 ## Checks
 
 ```bash
 make check
 ```
 
-This runs ruff, mypy, the import rules between modules (import-linter), the API and worker tests, the pipeline and assistant evaluations, ESLint, the TypeScript check and the web tests, the same as CI. `make test-integration` runs the database tests against Postgres in Docker. `make format` fixes formatting.
+This runs ruff, mypy, the import rules between modules (import-linter), the API and worker tests, the pipeline and assistant evaluations, ESLint, the TypeScript check and the tests for the web and phone apps, the same as CI. `make test-integration` runs the database tests against Postgres in Docker. `make format` fixes formatting.
 
 The API's contract lives in `apps/api/openapi.json`, and a test fails when the code no longer matches it. After changing the API on purpose, `make openapi` rewrites it and regenerates the web app's types in `apps/web/src/shared/api/api-types.ts`; CI fails if those are stale.
 
@@ -278,6 +329,12 @@ cd apps/desktop && npm run typecheck && npm test
 
 ```bash
 cd apps/desktop && npm run build && npm run e2e
+```
+
+The phone app's checks, also run in CI, include a check that its API types match `apps/api/openapi.json`:
+
+```bash
+cd apps/mobile && npm run lint && npm run typecheck && npm test && npm run audit
 ```
 
 CI also scans every pull request for committed secrets with gitleaks, reviews any new dependency, and audits the Python and npm packages the apps ship with each week.

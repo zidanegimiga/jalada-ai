@@ -34,15 +34,17 @@ What a phone app must do:
 |---|---|
 | Framework and builds | Expo SDK 58, with development builds; Expo Go only for quick checks |
 | Places and navigation | `expo-router`: one file per screen, laid out like the web app's `src/app` |
-| Look | NativeWind 4, with the web app's colours, Onest and spacing as Tailwind tokens |
+| Look | NativeWind 4 (with Tailwind CSS 3 and the Reanimated version it needs), with the web app's colours, Onest and spacing as Tailwind tokens |
+| Icons and font | `lucide-react-native`, the web app's icon set, drawn with `react-native-svg`; Onest from `@expo-google-fonts/onest` |
 | Records on the phone | `expo-sqlite` with SQLCipher switched on, one database per account |
 | Database key and session | `expo-secure-store` (Android Keystore and the iOS Keychain) |
-| Sign-in | The system browser through `expo-web-browser`, then the same device session as the desktop app |
+| Sign-in | The system browser through `expo-web-browser`, then the same device session as the desktop app; `expo-crypto` for the PKCE values |
 | Receipts and messages | `expo-image-picker` for the camera; a share target for text and images |
 | Sync | The shared `@jalada/sync` package (0032), the same code the desktop app runs |
 | Tests | `jest-expo` with Testing Library for components; Maestro for the main journeys on an emulator |
+| API types | Generated from `apps/api/openapi.json` with `openapi-typescript`, as in the web app |
 
-**Sign-in.** As on the desktop, the app opens the web app's sign-in in the system browser, with a Proof Key for Code Exchange (PKCE) challenge. The web app hands back a short-lived code through a `jalada://` link, and the app exchanges it with its verifier at `/v1/auth/device/token` for a device session. Another app could register the same link, but without the verifier the code is useless. The session token is kept in secure storage and sent as a bearer token; it never reaches a cookie or plain storage.
+**Sign-in.** As on the desktop, the app opens the web app's sign-in (`/phone/sign-in`, which names the phone so nobody allows the wrong app) in the system browser, with a Proof Key for Code Exchange (PKCE) challenge. The web app hands back a short-lived code through a `jalada://` link, and the app exchanges it with its verifier at `/v1/auth/device/token` for a device session. Another app could register the same link, but without the verifier the code is useless. The session token is kept in secure storage and sent as a bearer token; it never reaches a cookie or plain storage.
 
 **Records on the phone.** One SQLCipher database per account, with a random 256-bit key kept in secure storage. Signing out deletes the database and the key. The same tables, migrations and sync rules as the desktop app, from the shared package.
 
@@ -53,7 +55,7 @@ What a phone app must do:
 ## Consequences
 - Screens are written again in React Native: web components rely on the browser and cannot be reused. Words, colours, API types and sync rules are shared, so the screens are the only copy.
 - The desktop and phone apps run the same sync code, so a fix to how changes are sent or conflicts are settled lands in both.
-- Development builds are needed for SQLCipher and the share target, which means Java 17 on the computer that builds Android, or Expo's build service. Expo Go can show early screens without them.
+- Development builds are needed for SQLCipher and the share target, which means Java 17 on the computer that builds Android, or Expo's build service. Expo Go can show early screens without them. How the records, key and sync work on the phone is in 0035; photos and the Share menu are in 0036; linting, journeys and build profiles are in 0034.
 - Publishing needs a Google Play account (a one-off fee) and an Apple developer account (yearly). Testers can install an Android build directly before either.
 - The app adds to app size and memory on low-cost phones. Size and start-up time are checked before each release, as for the desktop app.
 - Records on the phone are only as safe as the phone's own lock. The app says so where it explains offline use.

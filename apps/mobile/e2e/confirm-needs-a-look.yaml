@@ -1,0 +1,28 @@
+# A message Jalada AI reads waits under Needs a look; confirming it there puts it in
+# the records on the phone.
+appId: ai.jalada.app
+---
+- runFlow: subflows/sign-in.yaml
+- tapOn: "Home"
+- tapOn: "M-Pesa or bank message"
+- inputText: "UK7CD34EF Confirmed. Ksh1,250.00 paid to SAMPLE BAKERY on 9/12/26 at 8:30 AM."
+- hideKeyboard
+- tapOn: "Add message"
+- tapOn: "Needs a look"
+# The worker reads the message in the background; pull down until it is there.
+- repeat:
+    while:
+      notVisible: "Confirm SAMPLE BAKERY"
+    times: 12
+    commands:
+      - swipe:
+          direction: DOWN
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "Confirm SAMPLE BAKERY"
+- tapOn: "Records"
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    visible: "SAMPLE BAKERY"
+    timeout: 60000

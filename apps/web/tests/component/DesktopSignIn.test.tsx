@@ -75,3 +75,22 @@ describe("DesktopSignIn", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("DesktopSignIn for the phone app", () => {
+  it("names the phone, so nobody allows the wrong app", () => {
+    render(<DesktopSignIn request={REQUEST} app="phone" />);
+
+    expect(
+      screen.getByText(/The Jalada AI app on this phone wants to sign in/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/desktop/)).not.toBeInTheDocument();
+  });
+
+  it("says so when the link did not come from the app", () => {
+    render(<DesktopSignIn request={null} app="phone" />);
+
+    expect(
+      screen.getByText(/did not come from the Jalada AI app\./),
+    ).toBeInTheDocument();
+  });
+});

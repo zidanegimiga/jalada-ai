@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { APP_WORDS } from "@/features/desktop/app-words";
 import { DesktopSignIn } from "@/features/desktop/components/DesktopSignIn";
 import { readDesktopRequest } from "@/features/desktop/desktop-sign-in";
 
@@ -14,7 +15,7 @@ export default async function DesktopSignInPage({
   const request = readDesktopRequest(await searchParams);
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-section">
-      <PageHeader title="Sign in on this computer" />
+      <PageHeader title={APP_WORDS.desktop.title} />
       <DesktopSignIn request={request} />
     </div>
   );

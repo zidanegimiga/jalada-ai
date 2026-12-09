@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The web app's colours as RGB channels, light first, then dark. */
+:root {
+  --background: 244 243 232;
+  --foreground: 0 0 0;
+  --card: 255 255 250;
+  --primary: 235 113 46;
+  --primary-foreground: 0 0 0;
+  --secondary: 253 242 160;
+  --secondary-foreground: 0 0 0;
+  --muted: 233 232 217;
+  --muted-foreground: 74 75 65;
+  --border: 214 213 194;
+  --destructive: 198 40 40;
+  --money-in: 46 125 79;
+  --emphasis: 168 74 23;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 12 12 10;
+    --foreground: 254 255 246;
+    --card: 24 24 22;
+    --primary: 235 113 46;
+    --primary-foreground: 0 0 0;
+    --secondary: 46 42 20;
+    --secondary-foreground: 253 242 160;
+    --muted: 31 31 28;
+    --muted-foreground: 180 181 168;
+    --border: 45 45 41;
+    --destructive: 239 100 97;
+    --money-in: 99 192 138;
+    --emphasis: 235 113 46;
+  }
+}

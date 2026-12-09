@@ -1,0 +1,68 @@
+name: Mobile build
+
+# Builds the phone app with Expo's build service (decision 0037): a preview APK once the
+# Mobile checks pass on main, or any profile from the Actions tab.
+on:
+  workflow_run:
+    workflows: [Mobile]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile from apps/mobile/eas.json
+        type: choice
+        options: [preview, production, development]
+        default: preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-build-${{ inputs.profile || 'preview' }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # After the checks, only for a push to this repository that passed them. A pull
+    # request from a fork, whatever its branch is called, never reaches the token.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PROFILE: ${{ inputs.profile || 'preview' }}
+    steps:
+      - name: Check Expo is set up
+        id: expo
+        working-directory: .
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::No EXPO_TOKEN secret, so no build. See Builds in the README."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.expo.outputs.ready == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: steps.expo.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - if: steps.expo.outputs.ready == 'true'
+        run: npm ci
+      # Hands the build to Expo and finishes; the build's page on expo.dev has the result.
+      - if: steps.expo.outputs.ready == 'true'
+        run: npm run eas -- build --platform android --profile "$PROFILE" --non-interactive --no-wait

@@ -1,0 +1,19 @@
+# A message added with no connection is saved on the phone, then confirmed by the
+# server once the phone is back online.
+appId: ai.jalada.app
+---
+- runFlow: subflows/sign-in.yaml
+- tapOn: "Home"
+- setAirplaneMode: enabled
+- tapOn: "M-Pesa or bank message"
+- inputText: "UK9AB12CD Confirmed. Ksh450.00 paid to SAMPLE SHOP on 9/12/26 at 9:00 AM."
+- hideKeyboard
+- tapOn: "Add message"
+- assertVisible: "Saved on this phone"
+- setAirplaneMode: disabled
+# Pulling down tries again straight away instead of waiting for the next minute.
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    visible: "Confirmed"
+    timeout: 90000

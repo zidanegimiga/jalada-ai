@@ -20,7 +20,12 @@ export {
 export type { ServerEntry } from "./store/entries";
 export { LATEST } from "./store/migrations";
 
-export { CHANGE_KINDS, type ChangeKind } from "./sync/change-kinds";
+export {
+  CHANGE_KINDS,
+  type ChangeKind,
+  type FileUpload,
+} from "./sync/change-kinds";
+export { multipartBody } from "./sync/multipart";
 export { LedgerSync } from "./sync/ledger-sync";
 export { sendChanges } from "./sync/send-changes";
 export { LAST_PULLED, pullLedger, type PullResult } from "./sync/pull-ledger";
