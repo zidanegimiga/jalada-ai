@@ -1,7 +1,7 @@
 import { Text } from "react-native";
 
 import { useApiQuery } from "@/composition/useApiQuery";
-import { EntryList, type Entry } from "@/features/records/EntryRow";
+import { EntryList, fromServer, type Entry } from "@/features/records/EntryRow";
 import type { Schema } from "@/shared/api/api-schema";
 import { Screen } from "@/shared/components/Screen";
 import { StateMessage } from "@/shared/components/StateMessage";
@@ -13,7 +13,8 @@ export function ReviewScreen() {
   const queue = useApiQuery<{ items: ReviewItem[] }>("/v1/review");
   const entries = (queue.data?.items ?? [])
     .map((item) => item.entry)
-    .filter((entry): entry is Entry => entry !== null);
+    .filter((entry): entry is Entry => entry !== null)
+    .map(fromServer);
   return (
     <Screen
       title="Needs a look"

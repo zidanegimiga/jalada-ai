@@ -1,13 +1,15 @@
 import { Text } from "react-native";
 
 import { useSession } from "@/features/auth/SessionProvider";
+import { useLedger } from "@/features/ledger/LedgerProvider";
 import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
 import { Screen } from "@/shared/components/Screen";
 
-/** Who is signed in on this phone, and signing out. */
+/** Who is signed in on this phone, whether records are kept on it, and signing out. */
 export function AccountScreen() {
   const session = useSession();
+  const { kept, problem } = useLedger();
   if (session.status !== "signed-in") return null;
   return (
     <Screen title="Account">
@@ -19,10 +21,17 @@ export function AccountScreen() {
           {session.account.email}
         </Text>
       </Card>
+      <Card tab="On this phone">
+        <Text className="text-body text-foreground">
+          {kept
+            ? "Your records are kept on this phone, encrypted, so you can read them and add to them offline. They are only as safe as the phone's own lock."
+            : (problem ?? "Your records are read from Jalada AI.")}
+        </Text>
+      </Card>
       <Card>
         <Text className="text-body text-foreground">
-          Signing out ends the session on this phone. Your records stay safe
-          on Jalada AI.
+          Signing out ends the session on this phone and deletes the records
+          kept on it. They stay safe on Jalada AI.
         </Text>
         <Button variant="outline" onPress={() => void session.signOut()}>
           Sign out

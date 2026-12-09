@@ -14,6 +14,17 @@ export class ApiFailed extends Error {
   }
 }
 
+/**
+ * `fetch` for code that builds whole addresses, such as the shared sync: anything not on the
+ * API's origin is refused before it is sent (decision 0030).
+ */
+export function apiFetch(apiOrigin: string, fetch: Fetch): Fetch {
+  return (url, init) =>
+    url.startsWith(`${apiOrigin}/`)
+      ? fetch(url, init)
+      : Promise.reject(new Error("Only the API can be reached."));
+}
+
 export type ApiClient = {
   /** GET a path of the API as the signed-in person, and read the JSON it returns. */
   get<T>(path: string): Promise<T>;

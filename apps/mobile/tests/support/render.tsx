@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { Services } from "@/composition/services";
 import { ServicesProvider } from "@/composition/ServicesProvider";
 import { SessionProvider } from "@/features/auth/SessionProvider";
+import { LedgerProvider } from "@/features/ledger/LedgerProvider";
 
 const SAFE_AREA = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -16,7 +17,9 @@ export async function renderWithServices(ui: ReactElement, services: Services) {
   return await render(
     <SafeAreaProvider initialMetrics={SAFE_AREA}>
       <ServicesProvider services={services}>
-        <SessionProvider>{ui}</SessionProvider>
+        <SessionProvider>
+          <LedgerProvider>{ui}</LedgerProvider>
+        </SessionProvider>
       </ServicesProvider>
     </SafeAreaProvider>,
   );

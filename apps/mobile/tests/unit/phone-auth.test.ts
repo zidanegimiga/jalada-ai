@@ -48,7 +48,7 @@ test("signs in through the web app and keeps the session in secure storage", asy
     /^https:\/\/web\.test\/phone\/sign-in\?challenge=/,
   );
   expect(account).toEqual({
-    id: "u1",
+    id: ACCOUNT.id,
     email: ACCOUNT.email,
     name: "Wanjiru Kamau",
   });

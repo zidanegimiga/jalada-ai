@@ -1,6 +1,10 @@
 import { storesOver, type OpenStore, type RecordsStore } from "@jalada/sync";
 
-import type { Crypto, EncryptedDatabases, SecureStorage } from "@/platform/ports";
+import type {
+  Crypto,
+  EncryptedDatabases,
+  SecureStorage,
+} from "@/platform/ports";
 
 const ACCOUNT_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

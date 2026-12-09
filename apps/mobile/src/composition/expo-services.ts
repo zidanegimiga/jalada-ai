@@ -1,6 +1,7 @@
 import { expoCrypto } from "@/platform/expo/crypto";
 import { expoSecureStorage } from "@/platform/expo/secure-storage";
 import { expoSignInBrowser } from "@/platform/expo/sign-in-browser";
+import { sqlcipherDatabases } from "@/platform/expo/sqlcipher";
 import { loadConfig } from "@/shared/config/config";
 
 import { buildServices, type Services } from "./services";
@@ -19,5 +20,6 @@ export function expoServices(): Services {
     browser: expoSignInBrowser,
     crypto: expoCrypto,
     fetch: (url, init) => fetch(url, init),
+    databases: sqlcipherDatabases,
   });
 }

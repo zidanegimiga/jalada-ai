@@ -26,6 +26,8 @@ export type SignInBrowser = {
 export type Crypto = {
   randomBytes(count: number): Uint8Array;
   sha256(text: string): Promise<Uint8Array>;
+  /** A random version 4 UUID, used for change ids, which are also Idempotency-Keys. */
+  uuid(): string;
 };
 
 /** The network, as `fetch` offers it. Only the API client is given this. */

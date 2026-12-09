@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { expoServices } from "@/composition/expo-services";
 import { ServicesProvider } from "@/composition/ServicesProvider";
 import { SessionProvider } from "@/features/auth/SessionProvider";
+import { LedgerProvider } from "@/features/ledger/LedgerProvider";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -37,8 +38,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ServicesProvider services={services}>
         <SessionProvider>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }} />
+          <LedgerProvider>
+            <StatusBar style="auto" />
+            <Stack screenOptions={{ headerShown: false }} />
+          </LedgerProvider>
         </SessionProvider>
       </ServicesProvider>
     </SafeAreaProvider>

@@ -1,1 +1,1 @@
-export { EntryList, EntryRow, type Entry } from "./EntryRow";
+export { EntryList, EntryRow, fromServer, type Entry } from "./EntryRow";

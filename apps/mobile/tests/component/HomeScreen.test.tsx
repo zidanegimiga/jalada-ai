@@ -2,29 +2,11 @@ import { screen } from "@testing-library/react-native";
 
 import { HomeScreen } from "@/features/home/HomeScreen";
 
-import {
-  ACCOUNT,
-  FakeBrowser,
-  json,
-  stateOf,
-  testServices,
-} from "../support/fakes";
+import { json, signedInServices } from "../support/fakes";
 import { renderWithServices } from "../support/render";
 
-async function signedIn(evidence: () => Response) {
-  const browser = new FakeBrowser(
-    (page) => `jalada://signed-in?code=c&state=${stateOf(page)}`,
-  );
-  const services = testServices(
-    {
-      "/v1/auth/device/token": () => json({ token: "t", user: ACCOUNT }),
-      "/v1/evidence": evidence,
-    },
-    browser,
-  );
-  await services.auth.signIn();
-  return services;
-}
+const signedIn = (evidence: () => Response) =>
+  signedInServices({ "/v1/evidence": evidence });
 
 test("someone with nothing added yet is shown where to start", async () => {
   await renderWithServices(

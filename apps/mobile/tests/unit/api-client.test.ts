@@ -1,4 +1,9 @@
-import { apiClient, ApiFailed, SessionEnded } from "@/shared/api/api-client";
+import {
+  apiClient,
+  apiFetch,
+  ApiFailed,
+  SessionEnded,
+} from "@/shared/api/api-client";
 
 import { CONFIG, fakeFetch, json } from "../support/fakes";
 
@@ -33,4 +38,15 @@ test("a refused session and a failure are told apart", async () => {
   await expect(api.get("/v1/me")).rejects.toBeInstanceOf(SessionEnded);
   await expect(api.get("/v1/review")).rejects.toEqual(new ApiFailed(503));
   await expect(api.get("/v1/offline")).rejects.toEqual(new ApiFailed(null));
+});
+
+test("the fetch for the sync reaches the API and nothing else", async () => {
+  const network = fakeFetch({ "/v1/sync/entries": () => json({}) });
+  const fetch = apiFetch(CONFIG.apiOrigin, network.fetch);
+
+  await fetch("https://api.test/v1/sync/entries");
+  await expect(fetch("https://api.test.elsewhere.test/v1")).rejects.toThrow(
+    "Only the API",
+  );
+  expect(network.calls).toHaveLength(1);
 });

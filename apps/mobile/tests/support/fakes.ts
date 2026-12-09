@@ -1,6 +1,7 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import { buildServices, type Services } from "@/composition/services";
+import { NodeDatabases } from "./node-databases";
 import type {
   Crypto,
   Fetch,
@@ -28,6 +29,7 @@ export class MemoryStorage implements SecureStorage {
 
 export const nodeCrypto: Crypto = {
   randomBytes: (count) => new Uint8Array(randomBytes(count)),
+  uuid: () => randomUUID(),
   sha256: async (text) =>
     new Uint8Array(createHash("sha256").update(text).digest()),
 };
@@ -48,7 +50,7 @@ export function fakeFetch(routes: Record<string, () => Response>) {
   const fetch: Fetch = async (url, init) => {
     calls.push({ url, init });
     const path = url.replace(CONFIG.apiOrigin, "");
-    const answer = routes[path];
+    const answer = routes[path] ?? routes[path.split("?")[0] ?? ""];
     if (!answer) throw new TypeError("Network request failed");
     return answer();
   };
@@ -68,7 +70,7 @@ export function stateOf(page: string): string {
 }
 
 export const ACCOUNT = {
-  id: "u1",
+  id: "6f1c2b9e-4a7d-4e2b-9c1f-2d3e4f5a6b7c",
   email: "wanjiru@example.test",
   display_name: "Wanjiru Kamau",
 };
@@ -76,11 +78,77 @@ export const ACCOUNT = {
 export function testServices(
   routes: Record<string, () => Response>,
   browser = new FakeBrowser(),
-): Services & { storage: MemoryStorage } {
+  databases = new NodeDatabases(),
+): Services & {
+  storage: MemoryStorage;
+  databases: NodeDatabases;
+  calls: { url: string; init?: RequestInit }[];
+} {
   const storage = new MemoryStorage();
-  const { fetch } = fakeFetch(routes);
+  const { fetch, calls } = fakeFetch(routes);
   return {
-    ...buildServices(CONFIG, { storage, browser, crypto: nodeCrypto, fetch }),
+    ...buildServices(CONFIG, {
+      storage,
+      browser,
+      crypto: nodeCrypto,
+      fetch,
+      databases,
+    }),
     storage,
+    databases,
+    calls,
   };
+}
+
+/** Services already signed in as ACCOUNT, with `routes` for everything else. */
+export async function signedInServices(
+  routes: Record<string, () => Response>,
+  databases = new NodeDatabases(),
+) {
+  const browser = new FakeBrowser(
+    (page) => `jalada://signed-in?code=c&state=${stateOf(page)}`,
+  );
+  const services = testServices(
+    {
+      "/v1/auth/device/token": () => json({ token: "t", user: ACCOUNT }),
+      ...routes,
+    },
+    browser,
+    databases,
+  );
+  await services.auth.signIn();
+  return services;
+}
+
+/** A confirmed entry as the API sends it. Invented, like every name here. */
+export function serverEntry(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "0b8f3c1a-2d4e-4f6a-8b9c-0d1e2f3a4b5c",
+    kind: "mpesa",
+    status: "confirmed",
+    occurred_on: "2026-11-14",
+    direction: "out",
+    amount_cents: 245000,
+    counterparty: "NAIVAS WESTGATE",
+    category: "food",
+    category_name: "Food",
+    purpose: "personal",
+    mpesa_code: "SKE3H8Q2LM",
+    version: 1,
+    ...overrides,
+  };
+}
+
+/** The change feed with these entries on one page. */
+export function feed(...entries: ReturnType<typeof serverEntry>[]) {
+  return () =>
+    json({
+      changes: entries.map((entry) => ({
+        id: entry.id,
+        version: entry.version,
+        entry,
+      })),
+      next: "p1",
+      more: false,
+    });
 }
