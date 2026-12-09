@@ -1,58 +1,49 @@
-import { Redirect, Tabs } from "expo-router";
-import {
-  BookOpen,
-  Home,
-  ListChecks,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react-native";
-import { useColorScheme, type ColorValue } from "react-native";
+import { Redirect } from "expo-router";
+import { Tabs } from "expo-router/js-tabs";
+import { View } from "react-native";
 
+import { AppHeader } from "@/features/account/AppHeader";
 import { useSession } from "@/features/auth/SessionProvider";
-import { NATIVE_COLORS } from "@/shared/theme/colors";
+import { useWaitingCount } from "@/features/review/useWaitingCount";
+import { NavPill } from "@/shared/components/NavPill";
+import { PLACE_TRANSITION } from "@/shared/motion/motion";
+import { PLACES } from "@/shared/navigation/places";
 
-function icon(Icon: LucideIcon) {
-  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Icon color={String(color)} size={size} />;
-  }
-  return TabIcon;
-}
-
-/** The four places, the same as the web app, along the bottom where a thumb reaches. */
+/**
+ * The places, as on the web app: the header above, which stays put, and the navigation pill
+ * below, with each place sliding in from the side the person moved towards.
+ */
 export default function TabsLayout() {
   const session = useSession();
-  const colors = NATIVE_COLORS[useColorScheme() === "dark" ? "dark" : "light"];
   if (session.status === "loading") return null;
   if (session.status === "signed-out") return <Redirect href="/sign-in" />;
+  return <Places />;
+}
+
+function Places() {
+  const waiting = useWaitingCount();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.active,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopColor: colors.border,
-        },
-        tabBarLabelStyle: { fontFamily: "Onest_500Medium", fontSize: 12 },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: "Home", tabBarIcon: icon(Home) }}
-      />
-      <Tabs.Screen
-        name="review"
-        options={{ title: "Needs a look", tabBarIcon: icon(ListChecks) }}
-      />
-      <Tabs.Screen
-        name="records"
-        options={{ title: "Records", tabBarIcon: icon(BookOpen) }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{ title: "Account", tabBarIcon: icon(UserRound) }}
-      />
-    </Tabs>
+    <View className="flex-1 bg-background">
+      <AppHeader />
+      <Tabs
+        tabBar={(props) => (
+          <NavPill {...props} places={PLACES} badges={{ review: waiting }} />
+        )}
+        screenOptions={{
+          headerShown: false,
+          animation: "shift",
+          ...PLACE_TRANSITION,
+          sceneStyle: { backgroundColor: "transparent" },
+        }}
+      >
+        {PLACES.map((place) => (
+          <Tabs.Screen
+            key={place.name}
+            name={place.name}
+            options={{ title: place.label }}
+          />
+        ))}
+      </Tabs>
+    </View>
   );
 }

@@ -1,13 +1,29 @@
-import type { ReactNode } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { BottomTabBarHeightContext } from "expo-router/js-tabs";
+import { ChevronLeft } from "lucide-react-native";
+import { useContext, type ReactNode } from "react";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+
+import { useNativeColors } from "@/shared/theme/useNativeColors";
 
 /** How close to the end, in points, counts as reaching it. */
 const END_DISTANCE = 400;
 
 /**
  * One place in the app: its title and a column that scrolls. Pulling down refreshes it when
- * `onRefresh` is given, the way people expect on a phone.
+ * `onRefresh` is given, the way people expect on a phone. Inside the places the header is
+ * above and the navigation pill below, so the column leaves room for the pill; a page on its
+ * own, such as Account, gets a back bar instead.
  */
 export function Screen({
   title,
@@ -15,6 +31,7 @@ export function Screen({
   refreshing = false,
   onRefresh,
   onEndReached,
+  back,
 }: {
   title: string;
   children: ReactNode;
@@ -22,11 +39,24 @@ export function Screen({
   onRefresh?: () => void;
   /** Called when the person scrolls near the end, to show more. */
   onEndReached?: () => void;
+  /** For a page outside the places: what the back button says. */
+  back?: string;
 }) {
+  const pill = useContext(BottomTabBarHeightContext);
+  const insets = useSafeAreaInsets();
+  const colors = useNativeColors();
+  const inPlaces = pill !== undefined;
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
+    <SafeAreaView
+      edges={inPlaces ? [] : ["top"]}
+      className="flex-1 bg-background"
+    >
+      {back && <BackBar label={back} />}
       <ScrollView
-        contentContainerClassName="gap-section px-gutter pb-section pt-4"
+        contentContainerClassName="gap-section px-gutter pt-4"
+        contentContainerStyle={{
+          paddingBottom: (inPlaces ? pill : insets.bottom) + 32,
+        }}
         scrollEventThrottle={200}
         onScroll={({
           nativeEvent: { layoutMeasurement, contentOffset, contentSize },
@@ -41,7 +71,13 @@ export function Screen({
         }}
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+              progressBackgroundColor={colors.card}
+            />
           ) : undefined
         }
       >
@@ -54,5 +90,25 @@ export function Screen({
         <View className="gap-section">{children}</View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function BackBar({ label }: { label: string }) {
+  const router = useRouter();
+  const colors = useNativeColors();
+  return (
+    <View className="h-16 flex-row items-center border-b border-border px-gutter">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={() =>
+          router.canGoBack() ? router.back() : router.navigate("/")
+        }
+        className="min-h-tap flex-row items-center gap-1 rounded-control pr-3 active:opacity-70"
+      >
+        <ChevronLeft color={colors.text} size={22} />
+        <Text className="font-medium text-body text-foreground">{label}</Text>
+      </Pressable>
+    </View>
   );
 }

@@ -40,7 +40,17 @@ export default function RootLayout() {
         <SessionProvider>
           <LedgerProvider>
             <StatusBar style="auto" />
-            <Stack screenOptions={{ headerShown: false }} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                // Pages slide in from the right and can be swiped back, on both phones.
+                animation: "ios_from_right",
+                contentStyle: { backgroundColor: "transparent" },
+              }}
+            >
+              <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+              <Stack.Screen name="sign-in" options={{ animation: "fade" }} />
+            </Stack>
           </LedgerProvider>
         </SessionProvider>
       </ServicesProvider>

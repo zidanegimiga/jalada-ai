@@ -12,7 +12,7 @@ export function AccountScreen() {
   const { kept, problem } = useLedger();
   if (session.status !== "signed-in") return null;
   return (
-    <Screen title="Account">
+    <Screen title="Account" back="Back">
       <Card tab="Signed in">
         <Text className="font-bold text-title text-foreground">
           {session.account.name}
