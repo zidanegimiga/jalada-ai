@@ -24,27 +24,45 @@ export function useApiQuery<T>(path: string): Query<T> {
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Every answer lands here, from the first read or a refresh.
+  const settle = useCallback(
+    async (reading: Promise<T>) => {
+      try {
+        setData(await reading);
+        setProblem(null);
+      } catch (error) {
+        if (error instanceof SessionEnded) {
+          await ended();
+          return;
+        }
+        setProblem(
+          "Could not reach Jalada AI. Check your connection and pull down to try again.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [ended],
+  );
+
   const refresh = useCallback(async () => {
     setLoading(true);
-    try {
-      setData(await api.get<T>(path));
-      setProblem(null);
-    } catch (error) {
-      if (error instanceof SessionEnded) {
-        await ended();
-        return;
-      }
-      setProblem(
-        "Could not reach Jalada AI. Check your connection and pull down to try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [api, ended, path]);
+    await settle(api.get<T>(path));
+  }, [api, path, settle]);
 
+  // Loading starts true, so the first read only sets state once the answer is in. An
+  // answer for a path the screen has moved away from is dropped.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let current = true;
+    const reading = api.get<T>(path);
+    reading.then(
+      () => current && void settle(reading),
+      () => current && void settle(reading),
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, path, settle]);
 
   return { data, problem, loading, refresh };
 }

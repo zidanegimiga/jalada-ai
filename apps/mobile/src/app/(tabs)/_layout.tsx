@@ -12,9 +12,10 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { NATIVE_COLORS } from "@/shared/theme/colors";
 
 function icon(Icon: LucideIcon) {
-  return ({ color, size }: { color: ColorValue; size: number }) => (
-    <Icon color={String(color)} size={size} />
-  );
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Icon color={String(color)} size={size} />;
+  }
+  return TabIcon;
 }
 
 /** The four places, the same as the web app, along the bottom where a thumb reaches. */

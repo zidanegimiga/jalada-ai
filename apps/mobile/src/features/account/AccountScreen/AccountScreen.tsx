@@ -21,8 +21,8 @@ export function AccountScreen() {
       </Card>
       <Card>
         <Text className="text-body text-foreground">
-          Signing out ends this phone's session. Your records stay safe on
-          Jalada AI.
+          Signing out ends the session on this phone. Your records stay safe
+          on Jalada AI.
         </Text>
         <Button variant="outline" onPress={() => void session.signOut()}>
           Sign out

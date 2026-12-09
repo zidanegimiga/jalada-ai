@@ -14,12 +14,18 @@
     {
       "package": "minimatch",
       "only_through": [
+        "@eslint/config-array",
+        "@eslint/eslintrc",
         "@expo/fingerprint",
         "@redocly/openapi-core",
+        "@typescript-eslint/typescript-estree",
+        "eslint",
+        "eslint-plugin-import",
+        "eslint-plugin-react",
         "glob",
         "test-exclude"
       ],
-      "reason": "Used only on the computer that builds or tests the app: Expo's build fingerprint, the API type generator and Jest, all on patterns from this project, never on anything a person sends. Never bundled into the app. @expo/fingerprint 0.22.0, the newest release, still asks for this minimatch range.",
+      "reason": "Used only on the computer that builds, lints or tests the app: Expo's build fingerprint, the API type generator, ESLint and Jest, all on patterns from this project, never on anything a person sends. Never bundled into the app. @expo/fingerprint 0.22.0, the newest release, still asks for this minimatch range.",
       "review_by": "2027-03-01"
     }
   ]

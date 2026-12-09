@@ -30,6 +30,7 @@ jobs:
       - run: npm ci
       # The API types are generated from apps/api/openapi.json and must match it.
       - run: npm run types && git diff --exit-code src/shared/api/api-types.ts
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       # Accepted advisories, with reasons and review dates, are in audit-exceptions.json.
