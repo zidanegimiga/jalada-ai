@@ -46,3 +46,32 @@ export type EncryptedDatabases = {
   /** Deletes the database and anything SQLite keeps beside it. */
   remove(name: string): void;
 };
+
+/** A photo or file the person picked, still where the system put it. */
+export type PickedFile = { uri: string; type: string };
+
+/** What came back from the camera or picker. */
+export type Picked =
+  | { outcome: "picked"; file: PickedFile }
+  | { outcome: "cancelled" }
+  | { outcome: "denied" };
+
+/** The system camera and photo picker (decision 0036). */
+export type PhotoPicker = {
+  /** Asks for the camera only now, when the person has chosen to take a photo. */
+  takePhoto(): Promise<Picked>;
+  choosePhoto(): Promise<Picked>;
+};
+
+/**
+ * The app's own folder, where photos wait until the server has them (decision 0036).
+ * Copying and deleting are synchronous, so a photo is never cleared away between being
+ * kept and being queued.
+ */
+export type FileVault = {
+  /** Copies a picked file into the folder, and returns where the copy is. */
+  keep(file: PickedFile): string;
+  read(uri: string): Promise<Uint8Array>;
+  /** Deletes every file in the folder except these. */
+  keepOnly(uris: string[]): void;
+};

@@ -8,6 +8,8 @@ import type {
   Crypto,
   EncryptedDatabases,
   Fetch,
+  FileVault,
+  PhotoPicker,
   SecureStorage,
   SignInBrowser,
 } from "@/platform/ports";
@@ -22,6 +24,8 @@ export type Services = {
   records: PhoneRecords;
   ledger: LedgerSync;
   ledgerEvents: LedgerEvents;
+  photos: PhotoPicker;
+  files: FileVault;
 };
 
 export type Platform = {
@@ -30,6 +34,8 @@ export type Platform = {
   crypto: Crypto;
   fetch: Fetch;
   databases: EncryptedDatabases;
+  photos: PhotoPicker;
+  files: FileVault;
 };
 
 export function buildServices(config: AppConfig, platform: Platform): Services {
@@ -54,6 +60,16 @@ export function buildServices(config: AppConfig, platform: Platform): Services {
     changesChanged: () => ledgerEvents.emit({ type: "changes" }),
     newId: () => platform.crypto.uuid(),
     failed: (message) => ledgerEvents.emit({ type: "failed", message }),
+    readFile: (uri) => platform.files.read(uri),
   });
-  return { config, auth, api, records, ledger, ledgerEvents };
+  return {
+    config,
+    auth,
+    api,
+    records,
+    ledger,
+    ledgerEvents,
+    photos: platform.photos,
+    files: platform.files,
+  };
 }

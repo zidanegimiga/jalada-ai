@@ -17,7 +17,14 @@
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
-      "permissions": [],
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
@@ -39,6 +46,14 @@
           "dark": {
             "backgroundColor": "#0C0C0A"
           }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Jalada AI uses the camera only when you take a photo of a receipt.",
+          "photosPermission": "Jalada AI opens your photos only when you choose a receipt to add.",
+          "microphonePermission": false
         }
       ],
       "expo-font"

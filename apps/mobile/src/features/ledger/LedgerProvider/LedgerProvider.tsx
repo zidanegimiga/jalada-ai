@@ -41,7 +41,7 @@ const LedgerContext = createContext<Ledger | null>(null);
  * app comes back into view and on a timer. Screens read from here, online or not.
  */
 export function LedgerProvider({ children }: { children: ReactNode }) {
-  const { records, ledger, ledgerEvents } = useServices();
+  const { records, ledger, ledgerEvents, files } = useServices();
   const session = useSession();
   const accountId = session.status === "signed-in" ? session.account.id : null;
   const [status, setStatus] = useState<LedgerStatus>(EMPTY);
@@ -54,19 +54,23 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const [revision, setRevision] = useState(0);
   const { ended } = session;
 
+  // The account whose records are open, so they can be deleted after it signs out.
+  const openFor = useRef<string | null>(null);
+
   useEffect(
     () =>
       ledgerEvents.on((event) => {
         if (event.type === "status") setStatus(event.status);
-        else if (event.type === "changes") setRevision((n) => n + 1);
-        else if (event.type === "failed") setProblem(event.message);
+        else if (event.type === "changes") {
+          setRevision((n) => n + 1);
+          // Photos no waiting or refused change needs any more are deleted.
+          if (openFor.current) files.keepOnly(ledger.filesInUse());
+        } else if (event.type === "failed") setProblem(event.message);
         else void ended();
       }),
-    [ledgerEvents, ended],
+    [ledgerEvents, ended, files, ledger],
   );
 
-  // The account whose records are open, so they can be deleted after it signs out.
-  const openFor = useRef<string | null>(null);
   useEffect(() => {
     let current = true;
     const previous = openFor.current;
@@ -74,6 +78,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     const switched = (async () => {
       if (previous && previous !== accountId) {
         ledger.switchTo(null);
+        files.keepOnly([]);
         await records.forget(previous);
       }
       if (!accountId) return false;
@@ -101,7 +106,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     return () => {
       current = false;
     };
-  }, [accountId, ledger, records]);
+  }, [accountId, ledger, records, files]);
 
   useEffect(() => {
     const back = AppState.addEventListener("change", (state) => {

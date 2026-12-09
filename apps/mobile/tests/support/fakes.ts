@@ -5,6 +5,9 @@ import { NodeDatabases } from "./node-databases";
 import type {
   Crypto,
   Fetch,
+  FileVault,
+  Picked,
+  PhotoPicker,
   SecureStorage,
   SignInBrowser,
 } from "@/platform/ports";
@@ -41,6 +44,35 @@ export class FakeBrowser implements SignInBrowser {
   async open(url: string) {
     this.pages.push(url);
     return this.reply(url);
+  }
+}
+
+/** A camera and picker that answer with whatever the test sets. */
+export class FakePhotos implements PhotoPicker {
+  answer: Picked = { outcome: "cancelled" };
+  takePhoto = async () => this.answer;
+  choosePhoto = async () => this.answer;
+}
+
+/** The app's photo folder, in memory. */
+export class MemoryVault implements FileVault {
+  readonly kept = new Map<string, Uint8Array>();
+  private made = 0;
+  keep() {
+    this.made += 1;
+    const uri = `file:///app/receipts/${this.made}.jpg`;
+    this.kept.set(uri, new Uint8Array([0xff, 0xd8, 0xff, this.made]));
+    return uri;
+  }
+  async read(uri: string) {
+    const bytes = this.kept.get(uri);
+    if (!bytes) throw new Error("No such file.");
+    return bytes;
+  }
+  keepOnly(uris: string[]) {
+    for (const uri of [...this.kept.keys()]) {
+      if (!uris.includes(uri)) this.kept.delete(uri);
+    }
   }
 }
 
@@ -82,10 +114,14 @@ export function testServices(
 ): Services & {
   storage: MemoryStorage;
   databases: NodeDatabases;
+  photos: FakePhotos;
+  files: MemoryVault;
   calls: { url: string; init?: RequestInit }[];
 } {
   const storage = new MemoryStorage();
   const { fetch, calls } = fakeFetch(routes);
+  const photos = new FakePhotos();
+  const files = new MemoryVault();
   return {
     ...buildServices(CONFIG, {
       storage,
@@ -93,10 +129,14 @@ export function testServices(
       crypto: nodeCrypto,
       fetch,
       databases,
+      photos,
+      files,
     }),
     storage,
     databases,
     calls,
+    photos,
+    files,
   };
 }
 

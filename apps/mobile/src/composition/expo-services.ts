@@ -1,4 +1,8 @@
+import { fetch as expoFetch } from "expo/fetch";
+
 import { expoCrypto } from "@/platform/expo/crypto";
+import { expoFileVault } from "@/platform/expo/file-vault";
+import { expoPhotoPicker } from "@/platform/expo/photo-picker";
 import { expoSecureStorage } from "@/platform/expo/secure-storage";
 import { expoSignInBrowser } from "@/platform/expo/sign-in-browser";
 import { sqlcipherDatabases } from "@/platform/expo/sqlcipher";
@@ -19,7 +23,13 @@ export function expoServices(): Services {
     storage: expoSecureStorage,
     browser: expoSignInBrowser,
     crypto: expoCrypto,
-    fetch: (url, init) => fetch(url, init),
+    // Expo's fetch sends raw bytes, such as a photo's multipart body, as they are.
+    fetch: (url, init) =>
+      init?.body instanceof Uint8Array
+        ? (expoFetch(url, init as never) as unknown as Promise<Response>)
+        : fetch(url, init),
     databases: sqlcipherDatabases,
+    photos: expoPhotoPicker,
+    files: expoFileVault(),
   });
 }
