@@ -8,7 +8,7 @@
         "jest-runtime",
         "test-exclude"
       ],
-      "reason": "Used only by Jest while the tests run, on file patterns from this project. Never bundled into the app. It comes in through Jest's own coverage and config packages, which jest-expo 58 requires.",
+      "reason": "Used only by Jest while the tests run, on file patterns from this project. Never bundled into the app. What is left is glob 7, through the older test-exclude that React Native's Jest preset still uses; every newer copy is pinned to a fixed glob 14 in the overrides in package.json.",
       "review_by": "2027-03-01"
     },
     {
