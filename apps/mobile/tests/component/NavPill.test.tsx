@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from "expo-router/js-tabs";
 
 import { initials } from "@/features/account/AppHeader";
 import { NavPill } from "@/shared/components/NavPill";
-import { PLACES } from "@/shared/navigation/places";
+import { PLACES, placesFor } from "@/shared/navigation/places";
 
 function pill(index: number, badges: Record<string, number> = {}) {
   const navigateToTab = jest.fn();
@@ -31,6 +31,7 @@ test("shows the places in order, with the current one selected", async () => {
     "Home",
     "Needs a look",
     "Records",
+    "Ask",
   ]);
   expect(screen.getByRole("tab", { name: "Records" })).toBeSelected();
   expect(screen.getByRole("tab", { name: "Home" })).not.toBeSelected();
@@ -54,6 +55,15 @@ test("what waits under Needs a look shows as a badge and is read out", async () 
     screen.getByRole("tab", { name: "Needs a look, 3 waiting" }),
   ).toBeOnTheScreen();
   expect(screen.getByText("3")).toBeOnTheScreen();
+});
+
+test("Ask is only offered where the assistant is switched on", () => {
+  expect(placesFor(false).map((place) => place.label)).toEqual([
+    "Home",
+    "Needs a look",
+    "Records",
+  ]);
+  expect(placesFor(true).at(-1)?.label).toBe("Ask");
 });
 
 test("initials come from the first and last names", () => {

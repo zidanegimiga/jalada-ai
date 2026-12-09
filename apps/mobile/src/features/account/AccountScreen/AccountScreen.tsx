@@ -1,4 +1,9 @@
+import { useState } from "react";
 import { Text } from "react-native";
+
+import { useApiQuery } from "@/composition/useApiQuery";
+import { ConsentCard } from "@/features/assistant/ConsentCard";
+import type { ModelConsent } from "@/features/assistant/types";
 
 import { useSession } from "@/features/auth/SessionProvider";
 import { useLedger } from "@/features/ledger/LedgerProvider";
@@ -10,6 +15,9 @@ import { Screen } from "@/shared/components/Screen";
 export function AccountScreen() {
   const session = useSession();
   const { kept, problem } = useLedger();
+  const consent = useApiQuery<ModelConsent>("/v1/account/model-consent");
+  const [changed, setChanged] = useState<ModelConsent | null>(null);
+  const reading = changed ?? consent.data;
   if (session.status !== "signed-in") return null;
   return (
     <Screen title="Account" back="Back">
@@ -28,6 +36,9 @@ export function AccountScreen() {
             : (problem ?? "Your records are read from Jalada AI.")}
         </Text>
       </Card>
+      {reading?.required && (
+        <ConsentCard consent={reading} place="account" onChange={setChanged} />
+      )}
       <Card>
         <Text className="text-body text-foreground">
           Signing out ends the session on this phone and deletes the records

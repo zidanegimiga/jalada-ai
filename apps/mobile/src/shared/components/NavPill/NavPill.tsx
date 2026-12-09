@@ -3,6 +3,7 @@ import { BottomTabBarHeightCallbackContext } from "expo-router/js-tabs";
 import { useContext, useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
+  useAnimatedKeyboard,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -40,6 +41,15 @@ export function NavPill({
   const colors = useNativeColors();
   const reduce = useReducedMotion();
   const setHeight = useContext(BottomTabBarHeightCallbackContext);
+  // The pill steps aside while the keyboard is up, so only what is typed into shows.
+  const keyboard = useAnimatedKeyboard();
+  const away = useAnimatedStyle(() => {
+    const up = Math.min(keyboard.height.get() / 80, 1);
+    return {
+      opacity: 1 - up,
+      transform: [{ translateY: 24 * up }],
+    };
+  });
   const shown = places.flatMap((place) => {
     const route = state.routes.find((r) => r.name === place.name);
     return route ? [{ place, route }] : [];
@@ -63,9 +73,9 @@ export function NavPill({
   }));
 
   return (
-    <View
+    <Animated.View
       pointerEvents="box-none"
-      style={styles.frame}
+      style={[styles.frame, away]}
       onLayout={() =>
         // The screens leave this much room, so nothing hides under the pill.
         setHeight?.(TAB_HEIGHT + INSET * 2 + LIFT + insets.bottom)
@@ -121,7 +131,7 @@ export function NavPill({
           })}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

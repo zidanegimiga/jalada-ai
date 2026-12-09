@@ -40,6 +40,10 @@ const Animated = {
 export default Animated;
 export const useAnimatedStyle = (style: () => object) => style();
 export { useSharedValue };
+export const useAnimatedKeyboard = () => ({
+  height: useSharedValue(0),
+  state: useSharedValue(0),
+});
 export const useReducedMotion = () => false;
 export const withTiming = settle;
 export const withSpring = settle;

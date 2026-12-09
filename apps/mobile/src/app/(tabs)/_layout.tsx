@@ -3,11 +3,12 @@ import { Tabs } from "expo-router/js-tabs";
 import { View } from "react-native";
 
 import { AppHeader } from "@/features/account/AppHeader";
+import { useAssistantOn } from "@/features/assistant/useAssistantOn";
 import { useSession } from "@/features/auth/SessionProvider";
 import { useWaitingCount } from "@/features/review/useWaitingCount";
 import { NavPill } from "@/shared/components/NavPill";
 import { PLACE_TRANSITION } from "@/shared/motion/motion";
-import { PLACES } from "@/shared/navigation/places";
+import { PLACES, placesFor } from "@/shared/navigation/places";
 
 /**
  * The places, as on the web app: the header above, which stays put, and the navigation pill
@@ -22,12 +23,13 @@ export default function TabsLayout() {
 
 function Places() {
   const waiting = useWaitingCount();
+  const shown = placesFor(useAssistantOn());
   return (
     <View className="flex-1 bg-background">
       <AppHeader />
       <Tabs
         tabBar={(props) => (
-          <NavPill {...props} places={PLACES} badges={{ review: waiting }} />
+          <NavPill {...props} places={shown} badges={{ review: waiting }} />
         )}
         screenOptions={{
           headerShown: false,

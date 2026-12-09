@@ -29,7 +29,7 @@ These rules shape every screen and every line of the pipeline.
 - The review queue, the ledger, and a monthly view of money in and out, split between business and personal.
 - Receipts matched to the payments that settled them, with suggestions you accept or undo.
 - An Excel workbook for one tax year, grouped by iTax section, with formulas protected against spreadsheet injection.
-- An assistant that answers questions about your own records on the web and in Telegram. Its figures are checked against your data before you see them, and any change it suggests waits for your confirmation.
+- An assistant that answers questions about your own records on the web, in the phone app and in Telegram. Its figures are checked against your data before you see them, and any change it suggests waits for your confirmation.
 - A landing page, and a web app that installs on a phone and shows a clear page when the connection drops.
 - A desktop app, in progress, that keeps an encrypted copy of your records on the computer so you can read and add to them offline.
 - A phone app for Android and iOS, built with Expo from one codebase (decisions 0031 and 0038). It keeps an encrypted copy of your records on the phone and works offline on the same sync engine as the desktop (decisions 0032 and 0035). Messages pasted in, receipt photos from the camera and messages shared from the Messages app are saved on the phone first, and each one says whether it is saved there, on its way, or confirmed by the server (decision 0036). Payments under Needs a look can be confirmed offline, and records can be searched offline.
@@ -245,7 +245,7 @@ uv run --env-file .env jalada-worker
 cd apps/web && npm install && npm run dev
 ```
 
-The assistant is off unless the API has `JALADA_AGENT_ENABLED=true` and a `JALADA_MODEL_CHAIN`, and the Ask tab only shows when the web app starts with `ASSISTANT=on`. The web app does not read the root `.env`, so pass it when starting:
+The assistant is off unless the API has `JALADA_AGENT_ENABLED=true` and a `JALADA_MODEL_CHAIN`, and the Ask tab only shows when the web app starts with `ASSISTANT=on`. The phone app shows Ask whenever the API answers for the assistant, and asks for agreement to reading with AI first, as the web app does. The web app does not read the root `.env`, so pass it when starting:
 
 ```bash
 cd apps/web && ASSISTANT=on npm run dev
