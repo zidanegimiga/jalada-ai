@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "e2e": "maestro test e2e",
+    "eas": "npx --yes eas-cli@28.2.0",
     "types": "openapi-typescript ../api/openapi.json -o src/shared/api/api-types.ts",
     "audit": "node scripts/audit.mjs"
   },

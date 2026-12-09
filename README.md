@@ -277,7 +277,7 @@ The full app needs a development build, because Expo Go has no SQLCipher and no 
 cd apps/mobile && npm install && npx expo run:android
 ```
 
-This installs the app on the running emulator and loads it from your computer, so changes show straight away. `eas.json` describes the same build for Expo's build service, along with an installable APK for testers (`preview`) and an App Bundle for Google Play (`production`); those need an Expo account (decision 0034).
+This installs the app on the running emulator and loads it from your computer, so changes show straight away. Without Java, Expo's build service can make the same development build (see Builds below): install the APK it gives on the emulator, start the local stack and `npx expo start`, then open Jalada AI on the emulator.
 
 For a quick look without building, `npm run android` opens the app in Expo Go. There it works online only and says it is not keeping records on the phone. Expo Go also cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app.
 
@@ -288,6 +288,26 @@ The main journeys run with [Maestro](https://maestro.mobile.dev) on the emulator
 ```bash
 cd apps/mobile && npm run e2e -- -e JALADA_EMAIL=you@example.test -e JALADA_PASSWORD=your-test-password
 ```
+
+#### Builds
+
+Builds are made by Expo's build service from the profiles in `apps/mobile/eas.json` (decisions 0034 and 0037): `development`, a debug APK that loads the app from your computer; `preview`, an APK to install directly for testers; and `production`, an App Bundle for Google Play. Expo keeps the signing key and raises the version code of each production build.
+
+Setting it up once, with an Expo account:
+
+```bash
+cd apps/mobile && npm run eas -- login && npm run eas -- init
+```
+
+`init` writes the project id into `app.json`; commit that. Then make the first build by hand, so the signing key is created, and answer yes when asked to generate a keystore:
+
+```bash
+cd apps/mobile && npm run eas -- build --platform android --profile development
+```
+
+For CI, make an access token on expo.dev and add it to the repository's Actions secrets as `EXPO_TOKEN`. The Mobile build workflow then makes a preview APK each time the phone app's checks pass on `main`, and any profile on demand from the Actions tab. It builds nothing on pull requests, and nothing at all until the secret is there. Each build's page on expo.dev has the APK, as a link or a QR code.
+
+Release builds (`preview` and `production`) use the live service, so they can sign in only once the web app's `/phone/sign-in` page is live.
 
 ## Checks
 
