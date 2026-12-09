@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Text } from "react-native";
+import Animated, { FadeInUp } from "react-native-reanimated";
 
 import { Button } from "@/shared/components/Button";
-import { TextField } from "@/shared/components/TextField";
 import { Card } from "@/shared/components/Card";
+import { TextField } from "@/shared/components/TextField";
+import { MOTION } from "@/shared/motion/motion";
 
 import { useAddEvidence, type Note } from "../useAddEvidence";
 
@@ -50,12 +51,14 @@ export function AddMessage() {
 /** What happened to the last thing added, read out when it changes. */
 export function NoteText({ note }: { note: Note }) {
   return (
-    <Text
+    <Animated.Text
+      key={note.text}
+      entering={FadeInUp.duration(MOTION.normal).easing(MOTION.arrive)}
       accessibilityRole={note.problem ? "alert" : "text"}
       accessibilityLiveRegion="polite"
       className={`text-small ${note.problem ? "text-destructive" : "text-muted-foreground"}`}
     >
       {note.text}
-    </Text>
+    </Animated.Text>
   );
 }

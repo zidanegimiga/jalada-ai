@@ -1,8 +1,14 @@
 import type { LocalEntry } from "@jalada/sync";
 import { Text, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from "react-native-reanimated";
 
 import type { Schema } from "@/shared/api/api-schema";
 import { formatDay, signedAmount } from "@/shared/format/format";
+import { MOTION } from "@/shared/motion/motion";
 
 export type Entry = Schema<"EntryResponse">;
 
@@ -69,9 +75,20 @@ export function EntryRow({
 /** Rows of payments in one rounded panel. */
 export function EntryList({ entries }: { entries: LocalEntry[] }) {
   return (
-    <View className="rounded-card border border-border bg-card">
+    <View className="overflow-hidden rounded-card border border-border bg-card">
       {entries.map((entry, index) => (
-        <EntryRow key={entry.id} entry={entry} first={index === 0} />
+        <Animated.View
+          key={entry.id}
+          entering={FadeIn.duration(MOTION.normal).delay(
+            Math.min(index, 10) * 25,
+          )}
+          exiting={FadeOut.duration(MOTION.fast)}
+          layout={LinearTransition.duration(MOTION.normal).easing(
+            MOTION.arrive,
+          )}
+        >
+          <EntryRow entry={entry} first={index === 0} />
+        </Animated.View>
       ))}
     </View>
   );

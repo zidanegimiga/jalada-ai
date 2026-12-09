@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
+import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
 
 import { useServices } from "@/composition/ServicesProvider";
 import type { SharedItem } from "@/platform/ports";
 import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
+import { MOTION } from "@/shared/motion/motion";
 
 import { NoteText } from "../AddMessage";
 import { useAddEvidence, type Note } from "../useAddEvidence";
@@ -65,25 +67,30 @@ export function SharedItems() {
   if (items.length === 0) return note ? <NoteText note={note} /> : null;
   const first = items.find((item) => item.kind === "text");
   return (
-    <Card tab="Shared with Jalada AI" tone="flax">
-      <Text className="text-body text-foreground">
-        Add {describe(items)} to your records?
-      </Text>
-      {first?.kind === "text" && (
-        <Text
-          numberOfLines={4}
-          className="rounded-inset bg-background/60 p-3 text-small text-foreground"
-        >
-          {first.text}
+    <Animated.View
+      entering={FadeInDown.duration(MOTION.slow).easing(MOTION.arrive)}
+      exiting={FadeOut.duration(MOTION.fast)}
+    >
+      <Card tab="Shared with Jalada AI" tone="flax">
+        <Text className="text-body text-foreground">
+          Add {describe(items)} to your records?
         </Text>
-      )}
-      <Button onPress={() => void add()} disabled={adding}>
-        {adding ? "Adding" : "Add"}
-      </Button>
-      <Button variant="outline" onPress={notNow} disabled={adding}>
-        Not now
-      </Button>
-      {note && <NoteText note={note} />}
-    </Card>
+        {first?.kind === "text" && (
+          <Text
+            numberOfLines={4}
+            className="rounded-inset bg-background/60 p-3 text-small text-foreground"
+          >
+            {first.text}
+          </Text>
+        )}
+        <Button onPress={() => void add()} disabled={adding}>
+          {adding ? "Adding" : "Add"}
+        </Button>
+        <Button variant="outline" onPress={notNow} disabled={adding}>
+          Not now
+        </Button>
+        {note && <NoteText note={note} />}
+      </Card>
+    </Animated.View>
   );
 }

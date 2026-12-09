@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { Pressable, Text } from "react-native";
+import Animated from "react-native-reanimated";
+
+import { usePressScale } from "@/shared/motion/usePressScale";
 
 const VARIANTS = {
   primary: { box: "bg-primary", label: "text-primary-foreground" },
@@ -25,16 +28,21 @@ export function Button({
   label?: string;
 }) {
   const style = VARIANTS[variant];
+  const press = usePressScale();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className={`min-h-tap items-center justify-center rounded-control px-5 active:opacity-80 ${style.box} ${disabled ? "opacity-50" : ""}`}
-    >
-      <Text className={`font-bold text-body ${style.label}`}>{children}</Text>
-    </Pressable>
+    <Animated.View style={press.style}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        className={`min-h-tap items-center justify-center rounded-control px-5 active:opacity-90 ${style.box} ${disabled ? "opacity-50" : ""}`}
+      >
+        <Text className={`font-bold text-body ${style.label}`}>{children}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }

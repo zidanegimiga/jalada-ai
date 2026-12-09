@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { BottomTabBarHeightContext } from "expo-router/js-tabs";
 import { ChevronLeft } from "lucide-react-native";
-import { useContext, type ReactNode } from "react";
+import { Children, useContext, type ReactNode } from "react";
 import {
   Pressable,
   RefreshControl,
@@ -14,6 +14,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { Appear } from "@/shared/motion/Appear";
 import { useNativeColors } from "@/shared/theme/useNativeColors";
 
 /** How close to the end, in points, counts as reaching it. */
@@ -81,13 +82,24 @@ export function Screen({
           ) : undefined
         }
       >
-        <Text
-          accessibilityRole="header"
-          className="font-bold text-display text-foreground"
-        >
-          {title}
-        </Text>
-        <View className="gap-section">{children}</View>
+        <Appear>
+          <Text
+            accessibilityRole="header"
+            className="font-bold text-display text-foreground"
+          >
+            {title}
+          </Text>
+        </Appear>
+        <View className="gap-section">
+          {Children.toArray(children).map((child, index) => (
+            <Appear
+              key={(child as { key?: string }).key ?? index}
+              index={index + 1}
+            >
+              {child}
+            </Appear>
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

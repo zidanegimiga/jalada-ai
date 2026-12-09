@@ -43,6 +43,8 @@ export { useSharedValue };
 export const useReducedMotion = () => false;
 export const withTiming = settle;
 export const withSpring = settle;
+export const withRepeat = settle;
+export const withSequence = (...steps: unknown[]) => steps.at(-1);
 export const withDelay = (_ms: number, to: unknown) => to;
 export const Easing = {
   bezier: () => (t: number) => t,
@@ -52,6 +54,8 @@ export const Easing = {
 export const FadeIn = builder();
 export const FadeInDown = builder();
 export const FadeInUp = builder();
+export const FadeOutUp = builder();
+export const FadeOutDown = builder();
 export const FadeOut = builder();
 export const ZoomIn = builder();
 export const LinearTransition = builder();

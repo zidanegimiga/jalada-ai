@@ -1,4 +1,8 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+
+import { MOTION } from "@/shared/motion/motion";
+
+import { SkeletonList } from "../Skeleton";
 
 /** What a list shows while it loads, when it failed, or when there is nothing in it. */
 export function StateMessage({
@@ -11,18 +15,15 @@ export function StateMessage({
   empty: string;
 }) {
   if (loading) {
-    return (
-      <View className="items-center py-section">
-        <ActivityIndicator accessibilityLabel="Loading" />
-      </View>
-    );
+    return <SkeletonList />;
   }
   return (
-    <Text
+    <Animated.Text
+      entering={FadeIn.duration(MOTION.normal)}
       accessibilityRole={problem ? "alert" : "text"}
       className={`text-body ${problem ? "text-destructive" : "text-muted-foreground"}`}
     >
       {problem ?? empty}
-    </Text>
+    </Animated.Text>
   );
 }

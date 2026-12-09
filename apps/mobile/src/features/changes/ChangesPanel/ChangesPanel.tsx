@@ -1,11 +1,17 @@
 import type { LocalChange } from "@jalada/sync";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from "react-native-reanimated";
 
 import { useLedger } from "@/features/ledger/LedgerProvider";
 import { Button } from "@/shared/components/Button";
 import { Card } from "@/shared/components/Card";
 import { formatMoment } from "@/shared/format/format";
+import { MOTION } from "@/shared/motion/motion";
 
 import { changeSummary, groupChanges, STATE_TEXT } from "../change-summary";
 
@@ -49,7 +55,16 @@ function Group({ title, changes }: { title: string; changes: LocalChange[] }) {
         {title}
       </Text>
       {changes.map((change) => (
-        <ChangeRow key={change.id} change={change} />
+        <Animated.View
+          key={change.id}
+          entering={FadeIn.duration(MOTION.normal)}
+          exiting={FadeOut.duration(MOTION.fast)}
+          layout={LinearTransition.duration(MOTION.normal).easing(
+            MOTION.arrive,
+          )}
+        >
+          <ChangeRow change={change} />
+        </Animated.View>
       ))}
     </View>
   );

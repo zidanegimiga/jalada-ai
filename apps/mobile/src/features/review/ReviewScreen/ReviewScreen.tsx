@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from "react-native-reanimated";
 
 import { useApiQuery } from "@/composition/useApiQuery";
 import { useServices } from "@/composition/ServicesProvider";
@@ -11,6 +16,7 @@ import type { Schema } from "@/shared/api/api-schema";
 import { Button } from "@/shared/components/Button";
 import { Screen } from "@/shared/components/Screen";
 import { StateMessage } from "@/shared/components/StateMessage";
+import { MOTION } from "@/shared/motion/motion";
 
 type ReviewItem = Schema<"ReviewItemResponse">;
 
@@ -83,15 +89,23 @@ export function ReviewScreen() {
               : `${open} payments are waiting for you.`}
           </Text>
           {note && <NoteText note={note} />}
-          <View className="rounded-card border border-border bg-card">
+          <View className="overflow-hidden rounded-card border border-border bg-card">
             {items.map((item, index) => (
-              <ReviewRow
+              <Animated.View
                 key={item.entry.id}
-                item={item}
-                first={index === 0}
-                confirmedHere={waiting.has(item.entry.id)}
-                onConfirm={() => void confirm(item.entry)}
-              />
+                entering={FadeIn.duration(MOTION.normal)}
+                exiting={FadeOut.duration(MOTION.fast)}
+                layout={LinearTransition.duration(MOTION.normal).easing(
+                  MOTION.arrive,
+                )}
+              >
+                <ReviewRow
+                  item={item}
+                  first={index === 0}
+                  confirmedHere={waiting.has(item.entry.id)}
+                  onConfirm={() => void confirm(item.entry)}
+                />
+              </Animated.View>
             ))}
           </View>
         </>
