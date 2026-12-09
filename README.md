@@ -269,7 +269,7 @@ What leaves the computer: requests to the API, over HTTPS, and nothing else. The
 
 ### Phone app
 
-The phone app talks to the API directly and signs in through the web app in the browser, like the desktop app. Run from source on the Android emulator, it uses the local stack through `10.0.2.2`, the emulator's name for your computer, so start that first (`make up`). On a real phone, set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` to your computer's address on the same network. Release builds use the live service, and only over HTTPS.
+The phone app talks to the API directly and signs in through the web app in the browser, like the desktop app. Run from source, it uses the local stack, so start that first (`make up`): the Android emulator reaches your computer at `10.0.2.2`, and the iOS Simulator at `localhost`. Plain HTTP is allowed only to those addresses, so a real phone cannot use the local stack; point it at the live service instead (below). Release builds use the live service, and only over HTTPS.
 
 The full app needs a development build, because Expo Go has no SQLCipher and no Share menu target. Building one on your computer needs Java 17 and the Android SDK; the first build downloads Gradle and its packages, which takes a while:
 
@@ -279,7 +279,13 @@ cd apps/mobile && npm install && npx expo run:android
 
 This installs the app on the running emulator and loads it from your computer, so changes show straight away. Without Java, Expo's build service can make the same development build (see Builds below): install the APK it gives on the emulator, start the local stack and `npx expo start`, then open Jalada AI on the emulator.
 
-For a quick look without building, `npm run android` opens the app in Expo Go. There it works online only and says it is not keeping records on the phone. Expo Go also cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app.
+For a quick look without building, `npm run android` opens the app in Expo Go on the emulator, and `npm run ios` in the iOS Simulator. There it works online only and says it is not keeping records on the phone. Expo Go also cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app.
+
+On your own phone, install Expo Go from Google Play or the App Store, start the app pointed at the live service, and scan the QR code it shows (with the Camera app on an iPhone, or from Expo Go on Android). The phone loads the app's code from your computer, so both must be on the same Wi-Fi; your records come from the live service, so sign in with your own account there:
+
+```bash
+cd apps/mobile && EXPO_PUBLIC_API_URL=https://jalada-api.onrender.com EXPO_PUBLIC_WEB_URL=https://jalada-ai.netlify.app npx expo start
+```
 
 Records on the phone are kept in one SQLCipher database per account, with a random key in the Android Keystore; signing out deletes both, along with any photos still waiting to be sent (decision 0035). What leaves the phone: requests to the API, and the web app's sign-in page in the browser.
 
