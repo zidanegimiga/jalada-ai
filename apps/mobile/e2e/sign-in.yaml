@@ -1,0 +1,11 @@
+# Signing in through the browser brings the person back to the app, signed in, with
+# their records kept on the phone.
+appId: ai.jalada.app
+---
+- runFlow: subflows/sign-in.yaml
+- tapOn: "Account"
+- assertVisible: ".*kept on this phone, encrypted.*"
+- tapOn: "Records"
+- extendedWaitUntil:
+    visible: "Kept on this phone\\. Updated .*"
+    timeout: 30000

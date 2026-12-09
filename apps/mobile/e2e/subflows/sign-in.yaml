@@ -1,0 +1,29 @@
+# Signs in from a fresh install, through the web app in the browser, with the test
+# account given as JALADA_EMAIL and JALADA_PASSWORD.
+appId: ai.jalada.app
+---
+- launchApp:
+    clearState: true
+- tapOn: "Sign in"
+# Chrome asks a few things the first time it opens on a new emulator.
+- tapOn:
+    text: "Use without an account"
+    optional: true
+- tapOn:
+    text: "No thanks"
+    optional: true
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 30000
+- tapOn: "Email"
+- inputText: ${JALADA_EMAIL}
+- tapOn: "Password"
+- inputText: ${JALADA_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Allow"
+    timeout: 30000
+- tapOn: "Allow"
+- extendedWaitUntil:
+    visible: "Account"
+    timeout: 30000
