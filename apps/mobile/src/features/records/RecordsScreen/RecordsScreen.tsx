@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Text, TextInput } from "react-native";
+import { Text } from "react-native";
 
 import { useApiQuery } from "@/composition/useApiQuery";
 import { useLedger } from "@/features/ledger/LedgerProvider";
 import { Button } from "@/shared/components/Button";
+import { TextField } from "@/shared/components/TextField";
 import { Screen } from "@/shared/components/Screen";
 import { StateMessage } from "@/shared/components/StateMessage";
 import { formatMoment } from "@/shared/format/format";
@@ -39,14 +40,14 @@ function SearchBox({
   onChange: (text: string) => void;
 }) {
   return (
-    <TextInput
+    <TextField
       accessibilityLabel="Search records"
       value={value}
       onChangeText={onChange}
       placeholder="Search by name, category or M-Pesa code"
       autoCorrect={false}
       returnKeyType="search"
-      className="min-h-tap rounded-control border border-border bg-card px-3 text-body text-foreground"
+      className="min-h-tap bg-card px-3 text-body"
     />
   );
 }

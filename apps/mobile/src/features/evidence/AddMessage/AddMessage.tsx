@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Text, TextInput } from "react-native";
+import { Text } from "react-native";
 
 import { Button } from "@/shared/components/Button";
+import { TextField } from "@/shared/components/TextField";
 import { Card } from "@/shared/components/Card";
 
 import { useAddEvidence, type Note } from "../useAddEvidence";
@@ -28,14 +29,14 @@ export function AddMessage() {
 
   return (
     <Card tab="Add a message">
-      <TextInput
+      <TextField
         accessibilityLabel="M-Pesa or bank message"
         value={text}
         onChangeText={setText}
         multiline
         maxLength={MAX_CHARACTERS}
         placeholder="Paste an M-Pesa or bank message"
-        className="min-h-24 rounded-control border border-border bg-background p-3 text-body text-foreground"
+        className="min-h-24 bg-background p-3 text-body"
         textAlignVertical="top"
       />
       <Button onPress={() => void add()} disabled={!text.trim() || sending}>

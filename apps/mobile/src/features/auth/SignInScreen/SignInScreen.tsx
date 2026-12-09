@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/shared/components/Button";
+import { TextField } from "@/shared/components/TextField";
 import { Card } from "@/shared/components/Card";
 
 import { useSession } from "../SessionProvider";
@@ -59,14 +60,14 @@ export function SignInScreen() {
             Copy the sign-in link the website shows, and paste it here. It works
             once, for two minutes.
           </Text>
-          <TextInput
+          <TextField
             accessibilityLabel="Sign-in link"
             value={link}
             onChangeText={setLink}
             autoCapitalize="none"
             autoCorrect={false}
             placeholder="jalada://signed-in?..."
-            className="min-h-tap rounded-control border border-border bg-background px-3 text-small text-foreground"
+            className="min-h-tap bg-background px-3 text-small"
           />
           <Button
             variant="outline"
