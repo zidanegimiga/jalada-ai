@@ -14,10 +14,10 @@ export type Query<T> = {
 };
 
 /**
- * Reads one path of the API as the signed-in person. A session the server no longer accepts
+ * Reads one path of the API as the signed-in person, again whenever `reload` changes. A session the server no longer accepts
  * signs the person out on the phone too, instead of showing an error.
  */
-export function useApiQuery<T>(path: string): Query<T> {
+export function useApiQuery<T>(path: string, reload: unknown = null): Query<T> {
   const { api } = useServices();
   const { ended } = useSession();
   const [data, setData] = useState<T | null>(null);
@@ -62,7 +62,8 @@ export function useApiQuery<T>(path: string): Query<T> {
     return () => {
       current = false;
     };
-  }, [api, path, settle]);
+    // `reload` reads the path again when it changes, such as after a change was sent.
+  }, [api, path, settle, reload]);
 
   return { data, problem, loading, refresh };
 }

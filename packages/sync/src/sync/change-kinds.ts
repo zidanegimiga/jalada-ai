@@ -1,5 +1,6 @@
 import type { ChangeKind } from "./kind-types";
 import { entryCategory } from "./kinds/entry-category";
+import { entryConfirm } from "./kinds/entry-confirm";
 import { pastedMessage } from "./kinds/pasted-message";
 import { photoReceipt } from "./kinds/photo-receipt";
 
@@ -14,5 +15,6 @@ function registered<Payload>(kind: ChangeKind<Payload>): ChangeKind<unknown> {
 export const CHANGE_KINDS: Record<string, ChangeKind<unknown>> = {
   pasted_message: registered(pastedMessage),
   entry_category: registered(entryCategory),
+  entry_confirm: registered(entryConfirm),
   photo_receipt: registered(photoReceipt),
 };

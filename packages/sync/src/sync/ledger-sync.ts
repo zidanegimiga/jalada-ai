@@ -151,6 +151,11 @@ export class LedgerSync {
     return this.open?.changes.list(50, edits.describeChoice) ?? [];
   }
 
+  /** Payloads of one kind the server does not have yet, such as entries confirmed here. */
+  waiting(kind: string): unknown[] {
+    return this.open?.changes.waiting(kind) ?? [];
+  }
+
   /** Files on this device that changes not yet accepted still need. */
   filesInUse(): string[] {
     const open = this.open;
