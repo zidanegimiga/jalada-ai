@@ -30,6 +30,8 @@ type LedgerSyncPorts = {
   newId: () => string;
   /** Records could not be kept on this device, with why. */
   failed: (message: string) => void;
+  /** Reads a file a change sends, such as a receipt photo (decision 0036). */
+  readFile?: (uri: string) => Promise<Uint8Array>;
   now?: () => Date;
 };
 
@@ -149,6 +151,17 @@ export class LedgerSync {
     return this.open?.changes.list(50, edits.describeChoice) ?? [];
   }
 
+  /** Files on this device that changes not yet accepted still need. */
+  filesInUse(): string[] {
+    const open = this.open;
+    if (!open) return [];
+    return Object.entries(CHANGE_KINDS).flatMap(([name, kind]) =>
+      kind.files
+        ? open.changes.notAccepted(name).flatMap((p) => kind.files!(p))
+        : [],
+    );
+  }
+
   /** Changes the server does not have yet. */
   unsent(): number {
     return this.open?.changes.unsent() ?? 0;
@@ -183,6 +196,7 @@ export class LedgerSync {
     try {
       const sent = await sendChanges({
         ...connection,
+        readFile: this.ports.readFile,
         changed: this.ports.changesChanged,
       });
       if (sent.outcome === "signed-out") return this.ports.sessionEnded();

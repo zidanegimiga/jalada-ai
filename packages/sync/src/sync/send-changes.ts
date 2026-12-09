@@ -1,7 +1,8 @@
 import type { QueuedChange } from "../store/changes";
 import type { ServerEntry } from "../store/entries";
 import type { OpenStore } from "../store/open-store";
-import { CHANGE_KINDS } from "./change-kinds";
+import { CHANGE_KINDS, type ChangeRequest } from "./change-kinds";
+import { multipartBody } from "./multipart";
 
 /** How sending ended: everything went, or it stopped and the rest waits for the next try. */
 export type SendResult =
@@ -14,6 +15,8 @@ type Send = {
   token: string;
   store: OpenStore;
   fetch: (url: string, init: RequestInit) => Promise<Response>;
+  /** Reads a file a change sends; without it, such changes are refused. */
+  readFile?: (uri: string) => Promise<Uint8Array>;
   now: () => Date;
   /** A change moved to another state. */
   changed: () => void;
@@ -79,8 +82,31 @@ export async function sendChanges(send: Send): Promise<SendResult> {
   return { outcome: "sent", confirmed };
 }
 
+/** The body and its type for one request: JSON, or a file read from this device. */
+async function bodyOf(
+  request: ChangeRequest,
+  changeId: string,
+  readFile: Send["readFile"],
+): Promise<{ body: BodyInit; contentType: string } | { problem: string }> {
+  if (!("file" in request)) {
+    return {
+      body: JSON.stringify(request.body),
+      contentType: "application/json",
+    };
+  }
+  if (!readFile) return { problem: "This device cannot send files." };
+  let bytes: Uint8Array;
+  try {
+    bytes = await readFile(request.file.uri);
+  } catch {
+    return { problem: "The file is no longer on this device." };
+  }
+  const { body, contentType } = multipartBody(changeId, request.file, bytes);
+  return { body: body as BodyInit, contentType };
+}
+
 async function sendOne(
-  { apiOrigin, token, fetch }: Send,
+  { apiOrigin, token, fetch, readFile }: Send,
   change: QueuedChange,
 ): Promise<Outcome> {
   const kind = CHANGE_KINDS[change.kind];
@@ -91,16 +117,20 @@ async function sendOne(
     };
   }
   const request = kind.request(change.payload);
+  const content = await bodyOf(request, change.id, readFile);
+  if ("problem" in content) {
+    return { verdict: "refused", problem: content.problem };
+  }
   let response: Response;
   try {
     response = await fetch(new URL(request.path, apiOrigin).href, {
       method: request.method,
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        "Content-Type": content.contentType,
         "Idempotency-Key": change.id,
       },
-      body: JSON.stringify(request.body),
+      body: content.body,
     });
   } catch {
     return { verdict: "later", problem: "" };

@@ -120,6 +120,17 @@ export class ChangeStore {
     );
   }
 
+  /** Payloads of one kind not accepted yet, refused ones too: they may still be sent. */
+  notAccepted(kind: string): unknown[] {
+    return this.db
+      .all<{ payload: string }>(
+        `SELECT payload FROM changes
+         WHERE kind = ? AND state != 'confirmed' ORDER BY seq`,
+        kind,
+      )
+      .map((row) => JSON.parse(row.payload));
+  }
+
   /** Payloads of one kind the server does not have yet, oldest first. */
   waiting(kind: string): unknown[] {
     return this.db
