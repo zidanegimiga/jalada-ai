@@ -4,6 +4,7 @@ import { useApiQuery } from "@/composition/useApiQuery";
 import { useSession } from "@/features/auth/SessionProvider";
 import { ChangesPanel } from "@/features/changes/ChangesPanel";
 import { useLedger } from "@/features/ledger/LedgerProvider";
+import { AddMessage } from "@/features/evidence/AddMessage";
 import { RecentList, type EvidenceItem } from "@/features/evidence/RecentList";
 import { Screen } from "@/shared/components/Screen";
 import { StateMessage } from "@/shared/components/StateMessage";
@@ -32,6 +33,7 @@ export function HomeScreen() {
         void ledger.sync.pull();
       }}
     >
+      <AddMessage />
       <ChangesPanel />
       {items === null ? (
         <StateMessage
