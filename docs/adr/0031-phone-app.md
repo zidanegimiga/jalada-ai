@@ -55,7 +55,7 @@ What a phone app must do:
 ## Consequences
 - Screens are written again in React Native: web components rely on the browser and cannot be reused. Words, colours, API types and sync rules are shared, so the screens are the only copy.
 - The desktop and phone apps run the same sync code, so a fix to how changes are sent or conflicts are settled lands in both.
-- Development builds are needed for SQLCipher and the share target, which means Java 17 on the computer that builds Android, or Expo's build service. Expo Go can show early screens without them.
+- Development builds are needed for SQLCipher and the share target, which means Java 17 on the computer that builds Android, or Expo's build service. Expo Go can show early screens without them. How the records, key and sync work on the phone is in 0035; photos and the Share menu are in 0036; linting, journeys and build profiles are in 0034.
 - Publishing needs a Google Play account (a one-off fee) and an Apple developer account (yearly). Testers can install an Android build directly before either.
 - The app adds to app size and memory on low-cost phones. Size and start-up time are checked before each release, as for the desktop app.
 - Records on the phone are only as safe as the phone's own lock. The app says so where it explains offline use.

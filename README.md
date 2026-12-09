@@ -32,9 +32,8 @@ These rules shape every screen and every line of the pipeline.
 - An assistant that answers questions about your own records on the web and in Telegram. Its figures are checked against your data before you see them, and any change it suggests waits for your confirmation.
 - A landing page, and a web app that installs on a phone and shows a clear page when the connection drops.
 - A desktop app, in progress, that keeps an encrypted copy of your records on the computer so you can read and add to them offline.
+- A phone app for Android, built with Expo so iOS can follow from the same code (decision 0031). It keeps an encrypted copy of your records on the phone and works offline on the same sync engine as the desktop (decisions 0032 and 0035). Messages pasted in, receipt photos from the camera and messages shared from the Messages app are saved on the phone first, and each one says whether it is saved there, on its way, or confirmed by the server (decision 0036). Payments under Needs a look can be confirmed offline, and records can be searched offline.
 - Running on free hosting, so the cost of trying it is nothing.
-
-A phone app for Android and iOS, built with Expo, has started (decision 0031). It signs in through the browser, keeps its session in the phone's secure storage, and shows Home, Needs a look, Records and Account with the web app's words and look. Next it adds messages and receipts from the camera and the Share menu, then works offline on the same sync engine as the desktop, which already lives in a shared package (decision 0032).
 
 ## How a receipt becomes a ledger entry
 
@@ -70,12 +69,12 @@ Each of these has a short decision record in [`docs/adr/`](docs/adr/) with the o
 | API and worker | Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic, uv |
 | Web app | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui with Base UI; GSAP and Lenis on the landing page only |
 | Desktop app | Electron, React with Vite, SQLite encrypted with SQLCipher, keys in the system keychain |
-| Phone app | Expo with Expo Router, React Native, NativeWind with the web app's tokens, the session in the Android Keystore or iOS Keychain |
+| Phone app | Expo with Expo Router, React Native, NativeWind with the web app's tokens, SQLite encrypted with SQLCipher (`expo-sqlite`), keys and the session in the Android Keystore or iOS Keychain, the system camera and Share menu |
 | Shared app code | `@jalada/sync`, plain TypeScript with no dependencies, linked into each app with a `file:` dependency |
 | Reading evidence | pdfplumber, Tesseract, and a model chain over Gemini, Amazon Bedrock, Ollama or any OpenAI-compatible API |
 | Assistant | LangGraph inside one adapter, over the same model chain |
 | Storage | PostgreSQL, S3-compatible object storage (SeaweedFS locally), evidence encrypted with AES-GCM |
-| Tests | pytest, Vitest, Testing Library, Playwright, axe |
+| Tests | pytest, Vitest, Jest, Testing Library, Playwright, axe, Maestro |
 | Quality | ruff, mypy (strict), import-linter, ESLint, pip-audit, npm audit, gitleaks |
 | Monitoring | Sentry for errors, optional OpenTelemetry traces of the assistant (such as Langfuse) |
 | Hosting | Render for the API, Netlify for the web app, Neon for Postgres, Cloudflare R2 for evidence, all on free plans |
@@ -120,10 +119,11 @@ jalada-ai/
 │       ├── src/
 │       │   ├── app/          routes only: sign-in, and the four places as tabs
 │       │   ├── features/     one folder per feature, as in the web app
-│       │   ├── platform/     ports for secure storage, the browser and crypto, with Expo adapters
+│       │   ├── platform/     ports for the phone's features, from secure storage to the Share menu, with Expo adapters
 │       │   ├── composition/  builds the services once and hands them to the screens
 │       │   └── shared/       config, the API client, formatting and building blocks
-│       └── tests/            unit/ and component/, with fakes in support/
+│       ├── tests/            unit/ and component/, with fakes in support/
+│       └── e2e/              Maestro journeys on the emulator
 ├── packages/
 │   └── sync/                 offline changes, change feed and conflicts, shared by the desktop and phone apps
 ├── evals/                    invented fixtures and the pipeline, photo and assistant scoring scripts
@@ -271,11 +271,23 @@ What leaves the computer: requests to the API, over HTTPS, and nothing else. The
 
 The phone app talks to the API directly and signs in through the web app in the browser, like the desktop app. Run from source on the Android emulator, it uses the local stack through `10.0.2.2`, the emulator's name for your computer, so start that first (`make up`). On a real phone, set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` to your computer's address on the same network. Release builds use the live service, and only over HTTPS.
 
+The full app needs a development build, because Expo Go has no SQLCipher and no Share menu target. Building one on your computer needs Java 17 and the Android SDK; the first build downloads Gradle and its packages, which takes a while:
+
 ```bash
-cd apps/mobile && npm install && npm run android
+cd apps/mobile && npm install && npx expo run:android
 ```
 
-This opens the app in Expo Go on the emulator. Expo Go cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app. A development build (`npx expo run:android`, which needs Java 17, or Expo's build service) gets the link straight back.
+This installs the app on the running emulator and loads it from your computer, so changes show straight away. `eas.json` describes the same build for Expo's build service, along with an installable APK for testers (`preview`) and an App Bundle for Google Play (`production`); those need an Expo account (decision 0034).
+
+For a quick look without building, `npm run android` opens the app in Expo Go. There it works online only and says it is not keeping records on the phone. Expo Go also cannot receive the app's own `jalada://` link, so after you choose Allow in the browser, copy the link the page shows and paste it into the app.
+
+Records on the phone are kept in one SQLCipher database per account, with a random key in the Android Keystore; signing out deletes both, along with any photos still waiting to be sent (decision 0035). What leaves the phone: requests to the API, and the web app's sign-in page in the browser.
+
+The main journeys run with [Maestro](https://maestro.mobile.dev) on the emulator, against the local stack and a development build. Make a test account on the local web app first, with an invented email, then:
+
+```bash
+cd apps/mobile && npm run e2e -- -e JALADA_EMAIL=you@example.test -e JALADA_PASSWORD=your-test-password
+```
 
 ## Checks
 
