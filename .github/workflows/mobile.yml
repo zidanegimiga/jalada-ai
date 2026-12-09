@@ -4,6 +4,7 @@ on:
   pull_request:
     paths: &mobile-paths
       - "apps/mobile/**"
+      - "packages/sync/**"
       - "apps/api/openapi.json"
       - ".github/workflows/mobile.yml"
   push:

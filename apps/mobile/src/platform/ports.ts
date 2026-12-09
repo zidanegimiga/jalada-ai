@@ -4,6 +4,8 @@
  * by writing one adapter in platform/expo and changing the composition root.
  */
 
+import type { SqlDatabase } from "@jalada/sync";
+
 /** Small secrets, such as the session token, in the Android Keystore or iOS Keychain. */
 export type SecureStorage = {
   get(key: string): Promise<string | null>;
@@ -28,3 +30,17 @@ export type Crypto = {
 
 /** The network, as `fetch` offers it. Only the API client is given this. */
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
+/** An open database, through the port the shared sync code uses (decision 0032). */
+export type OpenDatabase = { db: SqlDatabase; close(): void };
+
+/**
+ * The phone's encrypted SQLite databases (decision 0035). `open` throws when the database
+ * cannot be encrypted, or the key does not open it, so records are never kept in plain text.
+ */
+export type EncryptedDatabases = {
+  /** Opens or makes the database `name` with a raw 256-bit key, as 64 hex characters. */
+  open(name: string, key: string): OpenDatabase;
+  /** Deletes the database and anything SQLite keeps beside it. */
+  remove(name: string): void;
+};
