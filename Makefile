@@ -39,6 +39,7 @@ check:
 	uv run python evals/run_evals.py
 	uv run python evals/agent/run_agent_evals.py
 	cd apps/web && npm run lint && npm run typecheck && npm test
+	cd apps/mobile && npm run lint && npm run typecheck && npm test
 
 # Repository tests against the real database in docker compose.
 test-integration: db

@@ -283,7 +283,7 @@ This opens the app in Expo Go on the emulator. Expo Go cannot receive the app's 
 make check
 ```
 
-This runs ruff, mypy, the import rules between modules (import-linter), the API and worker tests, the pipeline and assistant evaluations, ESLint, the TypeScript check and the web tests, the same as CI. `make test-integration` runs the database tests against Postgres in Docker. `make format` fixes formatting.
+This runs ruff, mypy, the import rules between modules (import-linter), the API and worker tests, the pipeline and assistant evaluations, ESLint, the TypeScript check and the tests for the web and phone apps, the same as CI. `make test-integration` runs the database tests against Postgres in Docker. `make format` fixes formatting.
 
 The API's contract lives in `apps/api/openapi.json`, and a test fails when the code no longer matches it. After changing the API on purpose, `make openapi` rewrites it and regenerates the web app's types in `apps/web/src/shared/api/api-types.ts`; CI fails if those are stale.
 
@@ -302,7 +302,7 @@ cd apps/desktop && npm run build && npm run e2e
 The phone app's checks, also run in CI, include a check that its API types match `apps/api/openapi.json`:
 
 ```bash
-cd apps/mobile && npm run typecheck && npm test && npm run audit
+cd apps/mobile && npm run lint && npm run typecheck && npm test && npm run audit
 ```
 
 CI also scans every pull request for committed secrets with gitleaks, reviews any new dependency, and audits the Python and npm packages the apps ship with each week.
