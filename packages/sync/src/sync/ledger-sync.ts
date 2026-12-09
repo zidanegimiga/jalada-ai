@@ -172,10 +172,11 @@ export class LedgerSync {
     return this.open?.changes.unsent() ?? 0;
   }
 
-  list(limit: number, offset: number): LocalEntry[] {
+  /** A page of entries, newest first, with edits made here shown; `search` narrows them. */
+  list(limit: number, offset: number, search = ""): LocalEntry[] {
     const open = this.open;
     return open
-      ? edits.withPendingEdits(open, open.entries.list(limit, offset))
+      ? edits.withPendingEdits(open, open.entries.list(limit, offset, search))
       : [];
   }
 

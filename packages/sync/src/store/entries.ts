@@ -72,12 +72,34 @@ export class EntryStore {
     });
   }
 
-  /** Newest first, a page at a time. */
-  list(limit = 50, offset = 0): LocalEntry[] {
+  /**
+   * Newest first, a page at a time. `search` keeps entries whose counterparty, category or
+   * M-Pesa code contains it, ignoring case.
+   */
+  list(limit = 50, offset = 0, search = ""): LocalEntry[] {
+    const words = search.trim();
+    if (!words) {
+      return this.db
+        .all<ServerEntry>(
+          `SELECT ${COLUMNS} FROM entries
+           ORDER BY occurred_on DESC, id LIMIT ? OFFSET ?`,
+          limit,
+          offset,
+        )
+        .map(toLocalEntry);
+    }
+    // % and _ in what the person typed are matched as themselves.
+    const like = `%${words.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
     return this.db
       .all<ServerEntry>(
         `SELECT ${COLUMNS} FROM entries
+         WHERE counterparty LIKE ? ESCAPE '\\'
+            OR category_name LIKE ? ESCAPE '\\'
+            OR mpesa_code LIKE ? ESCAPE '\\'
          ORDER BY occurred_on DESC, id LIMIT ? OFFSET ?`,
+        like,
+        like,
+        like,
         limit,
         offset,
       )
