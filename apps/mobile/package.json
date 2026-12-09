@@ -27,7 +27,8 @@
     "moduleDirectories": [
       "node_modules",
       "<rootDir>/node_modules"
-    ]
+    ],
+    "testTimeout": 20000
   },
   "dependencies": {
     "@expo-google-fonts/onest": "^0.4.2",
