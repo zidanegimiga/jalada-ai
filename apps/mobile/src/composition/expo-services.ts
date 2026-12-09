@@ -3,6 +3,7 @@ import { fetch as expoFetch } from "expo/fetch";
 import { expoCrypto } from "@/platform/expo/crypto";
 import { expoFileVault } from "@/platform/expo/file-vault";
 import { expoPhotoPicker } from "@/platform/expo/photo-picker";
+import { expoShareInbox } from "@/platform/expo/share-inbox";
 import { expoSecureStorage } from "@/platform/expo/secure-storage";
 import { expoSignInBrowser } from "@/platform/expo/sign-in-browser";
 import { sqlcipherDatabases } from "@/platform/expo/sqlcipher";
@@ -31,5 +32,6 @@ export function expoServices(): Services {
     databases: sqlcipherDatabases,
     photos: expoPhotoPicker,
     files: expoFileVault(),
+    share: expoShareInbox,
   });
 }

@@ -1,1 +1,1 @@
-export { AddMessage } from "./AddMessage";
+export { AddMessage, NoteText } from "./AddMessage";

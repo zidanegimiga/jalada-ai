@@ -75,3 +75,15 @@ export type FileVault = {
   /** Deletes every file in the folder except these. */
   keepOnly(uris: string[]): void;
 };
+
+/** Something shared into the app from another app's Share menu. */
+export type SharedItem =
+  { kind: "text"; text: string } | { kind: "file"; file: PickedFile };
+
+/** What other apps share into Jalada AI (decision 0036). */
+export type ShareInbox = {
+  /** Calls `received` each time something is shared in. Returns a way to stop listening. */
+  listen(received: (items: SharedItem[]) => void): () => void;
+  /** Forgets what was shared, once it has been added or turned down. */
+  clear(): void;
+};

@@ -9,6 +9,8 @@ import type {
   Picked,
   PhotoPicker,
   SecureStorage,
+  ShareInbox,
+  SharedItem,
   SignInBrowser,
 } from "@/platform/ports";
 
@@ -52,6 +54,24 @@ export class FakePhotos implements PhotoPicker {
   answer: Picked = { outcome: "cancelled" };
   takePhoto = async () => this.answer;
   choosePhoto = async () => this.answer;
+}
+
+/** The Share menu: `share` plays another app sharing something in. */
+export class FakeShareInbox implements ShareInbox {
+  private received: ((items: SharedItem[]) => void) | null = null;
+  cleared = 0;
+  listen(received: (items: SharedItem[]) => void) {
+    this.received = received;
+    return () => {
+      this.received = null;
+    };
+  }
+  clear() {
+    this.cleared += 1;
+  }
+  share(...items: SharedItem[]) {
+    this.received?.(items);
+  }
 }
 
 /** The app's photo folder, in memory. */
@@ -116,12 +136,14 @@ export function testServices(
   databases: NodeDatabases;
   photos: FakePhotos;
   files: MemoryVault;
+  share: FakeShareInbox;
   calls: { url: string; init?: RequestInit }[];
 } {
   const storage = new MemoryStorage();
   const { fetch, calls } = fakeFetch(routes);
   const photos = new FakePhotos();
   const files = new MemoryVault();
+  const share = new FakeShareInbox();
   return {
     ...buildServices(CONFIG, {
       storage,
@@ -131,12 +153,14 @@ export function testServices(
       databases,
       photos,
       files,
+      share,
     }),
     storage,
     databases,
     calls,
     photos,
     files,
+    share,
   };
 }
 

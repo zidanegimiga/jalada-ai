@@ -25,7 +25,7 @@ A photo taken offline has to wait somewhere. The picker leaves it in a cache the
 ## Decision
 - **`expo-image-picker` 58** for the camera and the photo library, with the camera permission asked only on tap. JPEG at 0.8 quality, and no editing step.
 - **`expo-file-system` 58** to copy each photo into the app's own folder until the server has it. After every change to the queue, files that no waiting or refused change uses are deleted.
-- **`expo-share-intent` 9** for the Share menu, text and images only. What comes in is shown first and added only when the person says so.
+- **`expo-share-intent` 9** for the Share menu, text and images only, on Android first. Its iOS share extension needs extra steps in the iOS build, so it waits until the app is built for iOS. What comes in is shown first and added only when the person says so.
 - **`@jalada/sync` sends files.** A kind of change can ask for one file to be uploaded. The package builds the multipart body itself, with a boundary made from the change id, so a resend is the same request. Reading the file comes in through a port, so the package keeps no dependencies. The first such kind is `photo_receipt`.
 - Each is behind a port in `src/platform`, with an Expo adapter, like secure storage and the browser.
 

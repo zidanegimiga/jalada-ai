@@ -11,6 +11,7 @@ import type {
   FileVault,
   PhotoPicker,
   SecureStorage,
+  ShareInbox,
   SignInBrowser,
 } from "@/platform/ports";
 import { apiClient, apiFetch, type ApiClient } from "@/shared/api/api-client";
@@ -26,6 +27,7 @@ export type Services = {
   ledgerEvents: LedgerEvents;
   photos: PhotoPicker;
   files: FileVault;
+  share: ShareInbox;
 };
 
 export type Platform = {
@@ -36,6 +38,7 @@ export type Platform = {
   databases: EncryptedDatabases;
   photos: PhotoPicker;
   files: FileVault;
+  share: ShareInbox;
 };
 
 export function buildServices(config: AppConfig, platform: Platform): Services {
@@ -71,5 +74,6 @@ export function buildServices(config: AppConfig, platform: Platform): Services {
     ledgerEvents,
     photos: platform.photos,
     files: platform.files,
+    share: platform.share,
   };
 }

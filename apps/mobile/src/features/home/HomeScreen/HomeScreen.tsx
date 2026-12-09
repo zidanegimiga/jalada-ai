@@ -7,6 +7,7 @@ import { useLedger } from "@/features/ledger/LedgerProvider";
 import { AddMessage } from "@/features/evidence/AddMessage";
 import { AddPhoto } from "@/features/evidence/AddPhoto";
 import { RecentList, type EvidenceItem } from "@/features/evidence/RecentList";
+import { SharedItems } from "@/features/evidence/SharedItems";
 import { Screen } from "@/shared/components/Screen";
 import { StateMessage } from "@/shared/components/StateMessage";
 import { firstName } from "@/shared/format/format";
@@ -34,6 +35,7 @@ export function HomeScreen() {
         void ledger.sync.pull();
       }}
     >
+      <SharedItems />
       <AddPhoto />
       <AddMessage />
       <ChangesPanel />
