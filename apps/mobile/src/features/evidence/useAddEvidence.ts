@@ -1,3 +1,4 @@
+import { multipartBody } from "@jalada/sync";
 import { useCallback } from "react";
 
 import { useServices } from "@/composition/ServicesProvider";
@@ -16,6 +17,10 @@ export const NOTES = {
     text: "Could not reach Jalada AI. Check your connection and try again.",
     problem: true,
   },
+  refused: {
+    text: "Jalada AI could not take that. Try again in a moment.",
+    problem: true,
+  },
   messageNotAdded: {
     text: "That message could not be added.",
     problem: true,
@@ -25,6 +30,34 @@ export const NOTES = {
     problem: true,
   },
 } as const satisfies Record<string, Note>;
+
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+/** A file name the server can read the type from, as the queue gives it. */
+function receiptName(type: string): string {
+  return `receipt.${EXTENSIONS[type] ?? "jpg"}`;
+}
+
+/** Sets one upload's parts apart; it only has to be absent from the photo itself. */
+function uploadId(): string {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/** The API's own words for why it said no, such as a file too big, or a plain fallback. */
+async function refusal(response: Response): Promise<string> {
+  try {
+    const data = (await response.json()) as { error?: { message?: string } };
+    if (data.error?.message) return data.error.message;
+  } catch {
+    // No JSON: fall back to the plain words.
+  }
+  return NOTES.refused.text;
+}
 
 /**
  * Adding a message or a photo, the same way from Home and from the Share menu. Where records
@@ -37,12 +70,15 @@ export function useAddEvidence() {
 
   const post = useCallback(
     async (path: string, init: RequestInit): Promise<Note> => {
+      let response: Response;
       try {
-        const response = await api.send(path, { method: "POST", ...init });
-        return response.ok ? NOTES.sent : NOTES.offline;
+        response = await api.send(path, { method: "POST", ...init });
       } catch {
+        // Only a request that never got an answer means the connection.
         return NOTES.offline;
       }
+      if (response.ok) return NOTES.sent;
+      return { text: await refusal(response), problem: true };
     },
     [api],
   );
@@ -73,14 +109,28 @@ export function useAddEvidence() {
         files.keepOnly(sync.filesInUse());
         return NOTES.photoNotAdded;
       }
-      const form = new FormData();
-      // React Native's FormData reads a file from its address.
-      form.append("file", {
-        uri: file.uri,
-        name: "receipt",
-        type: file.type,
-      } as unknown as Blob);
-      return post("/v1/evidence", { body: form });
+      // The body is built here from the photo's bytes, the same way the queue sends it,
+      // since Expo's fetch does not read a file from React Native's FormData.
+      let bytes: Uint8Array;
+      try {
+        bytes = await files.read(file.uri);
+      } catch {
+        return NOTES.photoNotAdded;
+      }
+      const { body, contentType } = multipartBody(
+        uploadId(),
+        {
+          field: "file",
+          uri: file.uri,
+          name: receiptName(file.type),
+          type: file.type,
+        },
+        bytes,
+      );
+      return post("/v1/evidence", {
+        headers: { "Content-Type": contentType },
+        body: body as unknown as BodyInit,
+      });
     },
     [kept, sync, files, post],
   );

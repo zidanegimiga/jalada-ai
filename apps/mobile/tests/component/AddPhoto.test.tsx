@@ -58,17 +58,59 @@ test("without the camera, it says how to allow it or choose a photo", async () =
   expect(services.ledger.unsent()).toBe(0);
 });
 
-test("where records are not kept on the phone, the photo goes straight to the server", async () => {
+const PHOTO = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+
+async function online(answer: () => Response) {
   const services = await signedInServices(
-    { "/v1/evidence": () => json({ id: "e1" }, 201) },
+    { "/v1/evidence": answer },
     new NodeDatabases(false),
   );
+  services.files.outside.set(PICKED.file.uri, PHOTO);
   await renderWithServices(<AddPhoto />, services);
   services.photos.answer = PICKED;
   await waitFor(() => expect(services.ledger.status().updating).toBe(false));
-
   await fireEvent.press(screen.getByRole("button", { name: "Choose a photo" }));
+  return services;
+}
+
+test("where records are not kept on the phone, the photo's bytes go straight to the server", async () => {
+  const services = await online(() => json({ id: "e1" }, 201));
 
   expect(await screen.findByText(/Jalada AI is reading it/)).toBeOnTheScreen();
+  const sent = services.calls.find((c) => c.url.endsWith("/v1/evidence"));
+  const type = new Headers(sent?.init?.headers).get("Content-Type") ?? "";
+  expect(type).toMatch(/^multipart\/form-data; boundary=jalada-/);
+  const body = new TextDecoder("latin1").decode(sent?.init?.body as Uint8Array);
+  expect(body).toContain('name="file"; filename="receipt.jpg"');
+  expect(body).toContain("Content-Type: image/jpeg");
   expect(services.files.kept.size).toBe(0);
+});
+
+test("when the server turns a photo down, it says why instead of blaming the connection", async () => {
+  await online(() =>
+    json(
+      {
+        error: {
+          code: "unsupported_file",
+          message: "Send a photo (JPEG, PNG or WebP) or a PDF.",
+        },
+      },
+      415,
+    ),
+  );
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Send a photo (JPEG, PNG or WebP) or a PDF.",
+  );
+  expect(screen.queryByText(/Could not reach/)).toBeNull();
+});
+
+test("only a photo that never got an answer blames the connection", async () => {
+  await online(() => {
+    throw new TypeError("Network request failed");
+  });
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /Could not reach Jalada AI/,
+  );
 });

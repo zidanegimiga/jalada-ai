@@ -7,6 +7,9 @@ const OPTIONS: ImagePicker.ImagePickerOptions = {
   quality: 0.8,
   allowsEditing: false,
   exif: false,
+  // iPhone photos are often HEIC, which Jalada AI cannot read: ask for a JPEG copy.
+  preferredAssetRepresentationMode:
+    ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
 };
 
 function picked(result: ImagePicker.ImagePickerResult): Picked {

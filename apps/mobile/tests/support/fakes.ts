@@ -77,6 +77,8 @@ export class FakeShareInbox implements ShareInbox {
 /** The app's photo folder, in memory. */
 export class MemoryVault implements FileVault {
   readonly kept = new Map<string, Uint8Array>();
+  /** Files elsewhere on the phone, such as a photo the picker just gave. */
+  readonly outside = new Map<string, Uint8Array>();
   private made = 0;
   keep() {
     this.made += 1;
@@ -85,7 +87,7 @@ export class MemoryVault implements FileVault {
     return uri;
   }
   async read(uri: string) {
-    const bytes = this.kept.get(uri);
+    const bytes = this.kept.get(uri) ?? this.outside.get(uri);
     if (!bytes) throw new Error("No such file.");
     return bytes;
   }
