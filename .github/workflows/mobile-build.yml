@@ -1,7 +1,7 @@
 name: Mobile build
 
-# Builds the phone app with Expo's build service (decision 0037): a preview APK once the
-# Mobile checks pass on main, or any profile from the Actions tab.
+# Builds the phone app with Expo's build service (decisions 0037 and 0038): preview builds
+# for Android and iOS once the Mobile checks pass on main, or any profile from the Actions tab.
 on:
   workflow_run:
     workflows: [Mobile]
@@ -12,14 +12,19 @@ on:
       profile:
         description: Build profile from apps/mobile/eas.json
         type: choice
-        options: [preview, production, development]
+        options: [preview, production, development, development-device]
         default: preview
+      platform:
+        description: Which phones to build for
+        type: choice
+        options: [all, android, ios]
+        default: all
 
 permissions:
   contents: read
 
 concurrency:
-  group: mobile-build-${{ inputs.profile || 'preview' }}-${{ github.ref }}
+  group: mobile-build-${{ inputs.profile || 'preview' }}-${{ inputs.platform || 'all' }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -39,6 +44,7 @@ jobs:
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       PROFILE: ${{ inputs.profile || 'preview' }}
+      PLATFORM: ${{ inputs.platform || 'all' }}
     steps:
       - name: Check Expo is set up
         id: expo
@@ -65,4 +71,4 @@ jobs:
         run: npm ci
       # Hands the build to Expo and finishes; the build's page on expo.dev has the result.
       - if: steps.expo.outputs.ready == 'true'
-        run: npm run eas -- build --platform android --profile "$PROFILE" --non-interactive --no-wait
+        run: npm run eas -- build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait

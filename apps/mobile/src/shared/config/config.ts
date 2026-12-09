@@ -7,11 +7,14 @@ const LIVE = {
   web: "https://jalada-ai.netlify.app",
 };
 /**
- * The local stack (`make up`) as the Android emulator sees it: 10.0.2.2 is the computer the
- * emulator runs on. On a real phone, set EXPO_PUBLIC_API_URL and EXPO_PUBLIC_WEB_URL to the
- * computer's address on the same network.
+ * The local stack (`make up`) as each simulator sees it. The Android emulator reaches the
+ * computer it runs on at 10.0.2.2; the iOS Simulator shares the Mac's own network, so
+ * localhost is the Mac.
  */
-const LOCAL = { api: "http://10.0.2.2:8000", web: "http://10.0.2.2:3000" };
+const LOCAL = {
+  android: { api: "http://10.0.2.2:8000", web: "http://10.0.2.2:3000" },
+  ios: { api: "http://localhost:8000", web: "http://localhost:3000" },
+};
 
 /** Addresses that only reach the computer the app is developed on. */
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "10.0.2.2"]);
@@ -34,14 +37,20 @@ export function origin(name: string, raw: string): string {
 
 /**
  * The API from EXPO_PUBLIC_API_URL and the web app from EXPO_PUBLIC_WEB_URL. Without them,
- * a development build uses the local stack and a release build the live service, so trying
+ * a development build uses the local stack as its simulator sees it and a release build the
+ * live service, so trying
  * a change never sends someone to a live site that does not have it yet.
  */
 export function loadConfig(
   env: Record<string, string | undefined>,
   development: boolean,
+  platform: string,
 ): AppConfig {
-  const defaults = development ? LOCAL : LIVE;
+  const defaults = !development
+    ? LIVE
+    : platform === "ios"
+      ? LOCAL.ios
+      : LOCAL.android;
   return {
     apiOrigin: origin(
       "EXPO_PUBLIC_API_URL",

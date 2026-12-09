@@ -4,7 +4,7 @@ import {
   ShareIntentModule,
   type ShareIntent,
 } from "expo-share-intent";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import type { ShareInbox, SharedItem } from "../ports";
 
@@ -22,12 +22,13 @@ function itemsOf(intent: ShareIntent): SharedItem[] {
 }
 
 /**
- * expo-share-intent on Android. In Expo Go the native module is missing, so nothing is
- * ever shared in, and the rest of the app works as before.
+ * expo-share-intent on Android. In Expo Go the native module is missing, and on iOS the
+ * share extension is not built yet (decision 0038), so there nothing is ever shared in and
+ * the rest of the app works as before.
  */
 export const expoShareInbox: ShareInbox = {
   listen(received) {
-    const module = ShareIntentModule;
+    const module = Platform.OS === "android" ? ShareIntentModule : null;
     if (!module) return () => {};
     const change = module.addListener("onChange", (event) => {
       try {
@@ -48,6 +49,8 @@ export const expoShareInbox: ShareInbox = {
     };
   },
   clear() {
-    void ShareIntentModule?.clearShareIntent(getShareExtensionKey({}));
+    if (Platform.OS === "android") {
+      void ShareIntentModule?.clearShareIntent(getShareExtensionKey({}));
+    }
   },
 };

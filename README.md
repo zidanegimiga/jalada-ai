@@ -32,7 +32,7 @@ These rules shape every screen and every line of the pipeline.
 - An assistant that answers questions about your own records on the web and in Telegram. Its figures are checked against your data before you see them, and any change it suggests waits for your confirmation.
 - A landing page, and a web app that installs on a phone and shows a clear page when the connection drops.
 - A desktop app, in progress, that keeps an encrypted copy of your records on the computer so you can read and add to them offline.
-- A phone app for Android, built with Expo so iOS can follow from the same code (decision 0031). It keeps an encrypted copy of your records on the phone and works offline on the same sync engine as the desktop (decisions 0032 and 0035). Messages pasted in, receipt photos from the camera and messages shared from the Messages app are saved on the phone first, and each one says whether it is saved there, on its way, or confirmed by the server (decision 0036). Payments under Needs a look can be confirmed offline, and records can be searched offline.
+- A phone app for Android and iOS, built with Expo from one codebase (decisions 0031 and 0038). It keeps an encrypted copy of your records on the phone and works offline on the same sync engine as the desktop (decisions 0032 and 0035). Messages pasted in, receipt photos from the camera and messages shared from the Messages app are saved on the phone first, and each one says whether it is saved there, on its way, or confirmed by the server (decision 0036). Payments under Needs a look can be confirmed offline, and records can be searched offline.
 - Running on free hosting, so the cost of trying it is nothing.
 
 ## How a receipt becomes a ledger entry
@@ -291,23 +291,34 @@ cd apps/mobile && npm run e2e -- -e JALADA_EMAIL=you@example.test -e JALADA_PASS
 
 #### Builds
 
-Builds are made by Expo's build service from the profiles in `apps/mobile/eas.json` (decisions 0034 and 0037): `development`, a debug APK that loads the app from your computer; `preview`, an APK to install directly for testers; and `production`, an App Bundle for Google Play. Expo keeps the signing key and raises the version code of each production build.
+Builds are made by Expo's build service from the profiles in `apps/mobile/eas.json` (decisions 0034, 0037 and 0038). Expo keeps the Android signing key and the iOS certificates, and raises the build number of each production build.
 
-Setting it up once, with an Expo account:
+| Profile | Android | iOS | Apple account |
+| --- | --- | --- | --- |
+| `development` | debug APK that loads the app from your computer | app for the iOS Simulator that loads the app from your Mac | no |
+| `development-device` | as `development` | development app for registered iPhones | yes |
+| `preview` | APK to install directly on any Android phone | release app for the iOS Simulator | no |
+| `production` | App Bundle for Google Play | build for the App Store and TestFlight | yes |
+
+Setting it up once, with an Expo account (`init` writes the project id and owner into `app.json`; they are not secret, and are committed):
 
 ```bash
 cd apps/mobile && npm run eas -- login && npm run eas -- init
 ```
 
-`init` writes the project id into `app.json`; commit that. Then make the first build by hand, so the signing key is created, and answer yes when asked to generate a keystore:
+The first Android build is made by hand, so Expo can create the signing key; answer yes when asked to generate a keystore:
 
 ```bash
 cd apps/mobile && npm run eas -- build --platform android --profile development
 ```
 
-For CI, make an access token on expo.dev and add it to the repository's Actions secrets as `EXPO_TOKEN`. The Mobile build workflow then makes a preview APK each time the phone app's checks pass on `main`, and any profile on demand from the Actions tab. It builds nothing on pull requests, and nothing at all until the secret is there. Each build's page on expo.dev has the APK, as a link or a QR code.
+The first iOS build for iPhones (`development-device` or `production`) is also made by hand, once you are in the Apple Developer Program, so Expo can create the certificate and profile with your Apple sign-in. Register each test iPhone first with `npm run eas -- device:create`. Builds for the Simulator need none of this.
 
-Release builds (`preview` and `production`) use the live service, so they can sign in only once the web app's `/phone/sign-in` page is live.
+For CI, make an access token on expo.dev and add it to the repository's Actions secrets as `EXPO_TOKEN`. The Mobile build workflow then makes preview builds for Android and iOS each time the phone app's checks pass on `main`, and any profile and platform on demand from the Actions tab. It builds nothing on pull requests, and nothing at all until the secret is there. Each build's page on expo.dev has the download.
+
+To try a development build: install it (drag the APK onto the Android emulator, or the unpacked `.app` onto the iOS Simulator, which comes with Xcode), start the local stack and `npx expo start` in `apps/mobile`, then open Jalada AI. Release builds (`preview` and `production`) use the live service, so they can sign in only once the web app's `/phone/sign-in` page is live.
+
+The Share menu works on Android only for now; on iOS it needs a share extension and the Apple Developer Program (decision 0038).
 
 ## Checks
 

@@ -1,4 +1,5 @@
 import { fetch as expoFetch } from "expo/fetch";
+import { Platform } from "react-native";
 
 import { expoCrypto } from "@/platform/expo/crypto";
 import { expoFileVault } from "@/platform/expo/file-vault";
@@ -19,6 +20,7 @@ export function expoServices(): Services {
       EXPO_PUBLIC_WEB_URL: process.env.EXPO_PUBLIC_WEB_URL,
     },
     __DEV__,
+    Platform.OS,
   );
   return buildServices(config, {
     storage: expoSecureStorage,
